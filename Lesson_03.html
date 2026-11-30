@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head><style data-atlas-ui-policy="v3">
+[data-testid="accounts-profile-button"],
+[data-testid="profile-menu-button"],
+.accounts-profile-button,
+[aria-label="Open profile menu"],
+[data-testid*="history-item"][data-testid*="options"],
+[aria-label="Open conversation options"],
+[data-testid="conversation-options-button"],
+[data-sidebar-item="true"] .trailing button.__menu-item-trailing-btn,
+[data-sidebar-item="true"] .trailing-pair button.__menu-item-trailing-btn,
+[data-sidebar-item="true"] .trailing [data-trailing-button],
+[data-sidebar-item="true"] .trailing-pair [data-trailing-button],
+.trailing.highlight button.__menu-item-trailing-btn,
+.trailing.highlight [data-trailing-button],
+button[aria-label="Show project details"],
+button[aria-label*="project details" i],
+[data-testid*="delete" i],
+[aria-label*="delete" i],
+[role="menuitem"][data-testid*="delete" i],
+a[href*="/settings"],
+[data-testid="settings-button"],
+[data-atlas-ui-restricted="true"] {
+	display: none !important;
+	visibility: hidden !important;
+	pointer-events: none !important;
+}
+button.__menu-item-trailing-btn[aria-label="New project"],
+button.__menu-item-trailing-btn[aria-label="Organize chats"],
+button[data-trailing-button][aria-label="New project"],
+button[data-trailing-button][aria-label="Organize chats"] {
+	display: inline-flex !important;
+	visibility: visible !important;
+	pointer-events: auto !important;
+}
+#atlas-logout-container {
+	position: fixed;
+	bottom: var(--atlas-sidebar-bottom, 0);
+	left: var(--atlas-sidebar-left, 0);
+	width: var(--atlas-sidebar-width, 0);
+	z-index: 2147483647;
+	padding: 8px 10px max(12px, env(safe-area-inset-bottom));
+	box-sizing: border-box;
+	pointer-events: none;
+}
+#atlas-logout-container[data-visible="false"] { display: none !important; }
+#atlas-logout-button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: 100%;
+	padding: 10px 14px;
+	border: 0;
+	border-radius: 12px;
+	background: linear-gradient(135deg, #fff, #f8f8f8);
+	color: #141313;
+	box-shadow: 0 4px 15px rgb(0 0 0 / 30%);
+	cursor: pointer;
+	font: 600 14px ui-sans-serif, system-ui, sans-serif;
+	pointer-events: auto;
+}
+#atlas-logout-button:hover { transform: translateY(-2px); }
+#atlas-logout-button svg { width: 18px; height: 18px; }
+</style><script data-atlas-ui-policy-runtime="v3">(()=>{if(window.__atlasUiPolicyV3)return;window.__atlasUiPolicyV3=true;const allowed=new Set(["new project","organize chats"]),selector='[role="menuitem"],[role="button"],button',restrict=root=>{const nodes=[];if(root&&root.nodeType===Node.ELEMENT_NODE&&root.matches&&root.matches(selector))nodes.push(root);if(root&&root.querySelectorAll)root.querySelectorAll(selector).forEach(node=>nodes.push(node));nodes.forEach(node=>{if(node.closest("#atlas-logout-container"))return;const label=(node.getAttribute("aria-label")||"").trim().toLowerCase();if(allowed.has(label))return;const text=(node.textContent||"").replace(/\s+/g," ").trim().toLowerCase();if(/\b(delete|remove)\b/.test(text)||text.includes("حذف"))node.dataset.atlasUiRestricted="true"})},sidebar=()=>{const selectors=['[data-testid="sidebar"]','[data-testid="left-sidebar"]','[data-testid="conversation-sidebar"]','[data-sidebar]','aside','nav[aria-label*="chat" i]','nav[aria-label*="navigation" i]'],mobile=matchMedia("(max-width: 768px)").matches,candidates=[];selectors.forEach((value,index)=>{try{document.querySelectorAll(value).forEach(element=>{if(!(element instanceof HTMLElement)||candidates.some(item=>item.element===element))return;const rect=element.getBoundingClientRect(),style=getComputedStyle(element),visible=rect.width>=48&&rect.width<=Math.min(440,innerWidth)&&rect.height>120&&rect.right>0&&rect.left<innerWidth&&rect.bottom>0&&rect.top<innerHeight&&style.display!=="none"&&style.visibility!=="hidden"&&parseFloat(style.opacity||"1")>0;if(!visible||(mobile&&rect.width<180))return;candidates.push({element,rect,score:(selectors.length-index)*100000-Math.max(0,rect.left)*100+Math.min(rect.height,innerHeight)+Math.min(rect.width,400)})})}catch{}});candidates.sort((a,b)=>b.score-a.score);return candidates[0]||null},ensureLogout=()=>{if(!document.body)return;let container=document.getElementById("atlas-logout-container");if(!container){container=document.createElement("div");container.id="atlas-logout-container";container.innerHTML='<button id="atlas-logout-button" type="button" aria-label="خروج از سامانه"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg><span>خروج</span></button>';container.querySelector("button").addEventListener("click",()=>{if(confirm("آیا مطمئن هستید که می‌خواهید خارج شوید؟"))location.assign("/logout")});document.body.appendChild(container)}if(container.parentElement!==document.body)document.body.appendChild(container);const host=sidebar();if(!host){container.dataset.visible="false";return}container.dataset.visible="true";container.style.setProperty("--atlas-sidebar-left",host.rect.left+"px");container.style.setProperty("--atlas-sidebar-width",Math.max(48,Math.min(host.rect.width,innerWidth))+"px");container.style.setProperty("--atlas-sidebar-bottom",Math.max(0,innerHeight-host.rect.bottom)+"px")},start=()=>{if(!document.body)return;restrict(document.body);ensureLogout();let queued=false;const pending=new Set,schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{pending.forEach(restrict);pending.clear();ensureLogout();queued=false})};new MutationObserver(records=>{let changed=false;records.forEach(record=>{if(record.target instanceof Element&&record.target.closest("#atlas-logout-container"))return;changed=true;record.addedNodes.forEach(node=>{if(node.nodeType===Node.ELEMENT_NODE)pending.add(node)})});if(changed)schedule()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style","hidden","aria-expanded","aria-hidden","data-state"]});addEventListener("resize",schedule,{passive:true});document.addEventListener("transitionend",schedule,true)};document.readyState==="loading"?document.addEventListener("DOMContentLoaded",start,{once:true}):start()})();</script><script data-atlas-runtime="v3">(()=>{const h=new Set(["chatgpt.com","chat.openai.com"]),r=u=>{try{const s=typeof u==="string"?u:u instanceof URL?u.href:null;if(!s)return u;const x=new URL(s,location.href);if(!h.has(x.hostname))return u;x.protocol=x.protocol==="wss:"||x.protocol==="ws:"?(location.protocol==="https:"?"wss:":"ws:"):location.protocol;x.host=location.host;return x.href}catch{return u}};if(window.fetch){const f=window.fetch;window.fetch=new Proxy(f,{apply(t,a,g){const i=g[0];if(i instanceof Request){const n=r(i.url);if(n!==i.url)g[0]=new Request(n,i)}else g[0]=r(i);return Reflect.apply(t,a,g)}})}if(window.XMLHttpRequest){const o=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u,...a){return o.call(this,m,r(u),...a)}}if(window.WebSocket){const W=window.WebSocket;window.WebSocket=new Proxy(W,{construct(t,a,n){a[0]=r(a[0]);return Reflect.construct(t,a,n)}})}if(window.EventSource){const E=window.EventSource;window.EventSource=new Proxy(E,{construct(t,a,n){a[0]=r(a[0]);return Reflect.construct(t,a,n)}})}if(navigator.sendBeacon){const b=navigator.sendBeacon.bind(navigator);navigator.sendBeacon=new Proxy(b,{apply(t,a,g){g[0]=r(g[0]);return Reflect.apply(t,a,g)}})}})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="درسنامه جلسه سوم پایتون برای علم داده؛ توابع، آرگومان‌ها، متدها و بسته‌های پایتون.">
+  <title>Lesson 03 | توابع، متدها و بسته‌ها در پایتون</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="quiz-engine.js" defer></script>
+  <script src="syntax-highlighter.js" defer></script>
+</head>
+<body>
+  <div class="reading-progress" aria-hidden="true"><span></span></div>
+
+  <main class="container">
+
+    <nav class="profile-socials" aria-label="شبکه‌های اجتماعی">
+      <a class="profile-socials__link profile-socials__link--telegram"
+         href="https://t.me/matcub" target="_blank" rel="noopener noreferrer">
+        <span class="profile-socials__icon" aria-hidden="true">➤</span>
+        <span>Telegram</span>
+      </a>
+      <a class="profile-socials__link profile-socials__link--instagram"
+         href="https://www.instagram.com/matcub_official/" target="_blank" rel="noopener noreferrer">
+        <span class="profile-socials__icon" aria-hidden="true">◎</span>
+        <span>Instagram</span>
+      </a>
+      <a class="profile-socials__link profile-socials__link--linkedin"
+         href="https://www.linkedin.com/in/mohammadfallah1373/" target="_blank" rel="noopener noreferrer">
+        <span class="profile-socials__icon profile-socials__icon--linkedin" aria-hidden="true">in</span>
+        <span>LinkedIn</span>
+      </a>
+    </nav>
+
+    <header class="topbar">
+      <a class="topbar__brand" href="#top">MATCUB / <bdi dir="ltr" class="en">Lesson 03</bdi></a>
+      <nav class="topbar__links" aria-label="ناوبری سریع">
+        <a href="#functions">توابع</a>
+        <a href="#arguments">آرگومان‌ها</a>
+        <a href="#methods">متدها</a>
+        <a href="#packages">بسته‌ها</a>
+        <a href="#quiz">آزمون</a>
+      </nav>
+    </header>
+
+    <header class="hero" id="top">
+      <div class="hero-content">
+        <div class="hero-label">🧰 استفاده دوباره از کدهای آماده</div>
+        <h1>جلسه ۳: توابع، متدها و <span><bdi dir="ltr" class="en">Packages</bdi></span></h1>
+        <p class="hero-subtitle">
+          در این جلسه با توابع آماده پایتون، شیوه ارسال آرگومان‌ها، متدهای وابسته به اشیا،
+          نصب بسته‌ها و روش‌های مختلف وارد کردن قابلیت‌های کتابخانه‌ها آشنا می‌شوید.
+        </p>
+        <div class="hero-badge">از کدهای آماده تا ابزارهای علم داده</div>
+      </div>
+    </header>
+
+    <div class="lesson-meta" aria-label="اطلاعات درس">
+      <span class="lesson-meta__item">📘 <strong>جلسه ۳</strong></span>
+      <span class="lesson-meta__item">⏱️ <strong>مقدماتی</strong></span>
+      <span class="lesson-meta__item">🎯 <strong>توابع و ابزارهای پایتون</strong></span>
+    </div>
+
+    <div class="badges" aria-label="برچسب‌های موضوعی">
+      <span class="badge gold">Functions</span>
+      <span class="badge green">Arguments</span>
+      <span class="badge blue">Methods</span>
+      <span class="badge purple">Objects</span>
+      <span class="badge orange">Packages</span>
+      <span class="badge red">Import</span>
+    </div>
+
+    <nav class="toc" aria-label="فهرست مطالب">
+      <h2>فهرست مطالب</h2>
+      <ol>
+        <li><a href="#functions">تابع چیست و چه کاربردی دارد؟</a></li>
+        <li><a href="#arguments">آرگومان‌ها و مستندات توابع</a></li>
+        <li><a href="#builtins">توابع آماده و مرتب‌سازی داده‌ها</a></li>
+        <li><a href="#methods">متدها و اشیای پایتون</a></li>
+        <li><a href="#list-methods">متدهای پرکاربرد فهرست‌ها</a></li>
+        <li><a href="#packages">بسته‌ها و نصب آن‌ها</a></li>
+        <li><a href="#imports">روش‌های وارد کردن بسته‌ها</a></li>
+        <li><a href="#summary">جمع‌بندی</a></li>
+        <li><a href="#quiz">آزمون تعاملی پایان جلسه</a></li>
+      </ol>
+    </nav>
+
+    <section class="learning-intro" id="learning">
+      <span class="learning-intro__eyebrow">🎯 اهداف یادگیری</span>
+      <h2>در پایان این جلسه چه مهارت‌هایی خواهید داشت؟</h2>
+      <p>
+        تا اینجا با متغیرها، انواع داده و فهرست‌ها آشنا شده‌اید. در این مرحله یاد می‌گیرید
+        چگونه به‌جای نوشتن دوباره یک راه‌حل، از توابع آماده استفاده کنید و قابلیت‌های بیشتری
+        را از طریق متدها و بسته‌های پایتون در اختیار بگیرید.
+      </p>
+      <ul class="learning-objectives">
+        <li>درک مفهوم تابع و نحوه دریافت ورودی و تولید خروجی</li>
+        <li>استفاده از توابع آماده مانند max، round، len و sorted</li>
+        <li>تشخیص آرگومان‌های اجباری و اختیاری</li>
+        <li>یافتن راهنمای توابع با <bdi dir="ltr" class="en">help()</bdi> و ابزار <bdi dir="ltr" class="en">IPython</bdi></li>
+        <li>شناخت تفاوت تابع و متد و نحوه فراخوانی متدها</li>
+        <li>کار با متدهای رشته و فهرست و تشخیص تغییر درجا</li>
+        <li>آشنایی با بسته‌ها، <bdi dir="ltr" class="en">pip</bdi> و روش‌های مختلف <bdi dir="ltr" class="en">import</bdi></li>
+      </ul>
+    </section>
+
+    <section class="section blue" id="functions">
+      <h2 class="section-title">۱. تابع چیست و چه کاربردی دارد؟</h2>
+
+      <p>
+        در برنامه‌نویسی، بسیاری از کارها تکرار می‌شوند؛ برای مثال، محاسبه بیشترین مقدار یک
+        مجموعه، تعیین نوع داده یا گرد کردن یک عدد. اگر برای هر کار، تمام مراحل را از ابتدا
+        بنویسیم، کد طولانی و تکراری خواهد شد.
+      </p>
+
+      <div class="definition">
+        <span class="definition__term">تابع (Function)</span>
+        <p>
+          تابع بخشی از کد است که برای انجام یک وظیفه مشخص آماده شده و می‌توان آن را بارها
+          فراخوانی کرد. تابع ممکن است ورودی دریافت کند، روی آن پردازش انجام دهد و نتیجه‌ای
+          را به‌عنوان خروجی برگرداند.
+        </p>
+      </div>
+
+      <h3>تابع مانند یک جعبه آماده</h3>
+      <p>
+        تابع را می‌توان مانند یک جعبه در نظر گرفت: داده‌ای را به آن می‌دهیم، تابع عملیات
+        موردنظر را انجام می‌دهد و نتیجه را تحویل می‌گیریم. برای استفاده از آن، لازم نیست
+        جزئیات پیاده‌سازی داخلی‌اش را بدانیم؛ کافی است بدانیم چه ورودی‌ای می‌پذیرد و چه
+        خروجی‌ای تولید می‌کند.
+      </p>
+
+      <div class="path-flow" aria-label="مراحل عملکرد تابع">
+        <div class="path-flow__step">
+          <h3>ورودی</h3>
+          <p>داده یا مقداری که به تابع ارسال می‌کنیم.</p>
+        </div>
+        <div class="path-flow__step">
+          <h3>پردازش</h3>
+          <p>تابع عملیات تعریف‌شده خود را انجام می‌دهد.</p>
+        </div>
+        <div class="path-flow__step">
+          <h3>خروجی</h3>
+          <p>نتیجه پردازش به برنامه برگردانده می‌شود.</p>
+        </div>
+      </div>
+
+      <h3>نمونه: پیدا کردن بیشترین مقدار</h3>
+      <p>
+        فرض کنید فهرستی از قد اعضای خانواده در اختیار داریم و می‌خواهیم بلندقدترین عضو را
+        پیدا کنیم. به‌جای نوشتن الگوریتمی برای بررسی تک‌تک عناصر، می‌توانیم از تابع آماده
+        <bdi dir="ltr" class="en">max()</bdi> استفاده کنیم.
+      </p>
+
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">fam = [1.73, 1.68, 1.71, 1.89]
+
+tallest = max(fam)
+
+print(tallest)</code></pre>
+      </div>
+
+      <div class="box output">
+        <p>خروجی:</p>
+        <pre dir="ltr">1.89</pre>
+      </div>
+
+      <p>
+        تابع <bdi dir="ltr" class="en">max()</bdi> فهرست را دریافت می‌کند و بزرگ‌ترین مقدار
+        آن را برمی‌گرداند. نتیجه فراخوانی را نیز در متغیر
+        <bdi dir="ltr" class="en">tallest</bdi> ذخیره کرده‌ایم؛ بنابراین می‌توانیم بعداً
+        از این متغیر در محاسبات دیگر استفاده کنیم.
+      </p>
+
+      <div class="box important">
+        <p>
+          برای استفاده از یک تابع آماده، معمولاً کافی است نام آن را بنویسید، ورودی موردنیاز
+          را داخل پرانتز قرار دهید و نتیجه را دریافت کنید. لازم نیست کد داخلی تابع را دوباره بنویسید.
+        </p>
+      </div>
+    </section>
+
+    <section class="section gold" id="arguments">
+      <h2 class="section-title">۲. آرگومان‌ها و مستندات توابع</h2>
+
+      <h3>آرگومان چیست؟</h3>
+      <p>
+        مقداری که هنگام فراخوانی تابع به آن ارسال می‌کنیم، آرگومان
+        (<bdi dir="ltr" class="en">Argument</bdi>) نام دارد. بعضی توابع یک آرگومان می‌گیرند
+        و بعضی دیگر می‌توانند چند آرگومان دریافت کنند. آرگومان‌ها با ویرگول از یکدیگر جدا می‌شوند.
+      </p>
+
+      <h3>نمونه تابع round</h3>
+      <p>
+        تابع <bdi dir="ltr" class="en">round()</bdi> برای گرد کردن عدد به کار می‌رود.
+        آرگومان اول عدد موردنظر و آرگومان دوم تعداد رقم‌هایی است که می‌خواهیم پس از ممیز
+        باقی بماند.
+      </p>
+
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">print(round(1.68, 1))
+print(round(1.68))</code></pre>
+      </div>
+
+      <div class="box output">
+        <p>خروجی:</p>
+        <pre dir="ltr">1.7
+2</pre>
+      </div>
+
+      <p>
+        در فراخوانی اول، عدد با یک رقم اعشار گرد شده است؛ بنابراین نتیجه
+        <bdi dir="ltr" class="en">1.7</bdi> است. در فراخوانی دوم، آرگومان دوم ارسال نشده
+        و پایتون عدد را به نزدیک‌ترین عدد صحیح گرد کرده است.
+      </p>
+
+      <h3>آرگومان اختیاری و مقدار پیش‌فرض</h3>
+      <p>
+        برای آگاهی از آرگومان‌های یک تابع می‌توانیم مستندات آن را بررسی کنیم.
+        تابع <bdi dir="ltr" class="en">help()</bdi> راهنمای تابع را در محیط پایتون نمایش می‌دهد.
+        در محیط تعاملی <bdi dir="ltr" class="en">IPython</bdi> می‌توان از علامت سؤال پیش از نام
+        تابع نیز استفاده کرد.
+      </p>
+
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">help(round)</code></pre>
+      </div>
+
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">?round</code></pre>
+      </div>
+
+      <p>
+        در راهنمای تابع، امضای آن به شکل زیر نمایش داده می‌شود:
+      </p>
+
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">round(number, ndigits=None)</code></pre>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>آرگومان</th>
+              <th>نقش</th>
+              <th>وضعیت</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><bdi dir="ltr" class="en">number</bdi></td>
+              <td>عددی که باید گرد شود.</td>
+              <td>اجباری</td>
+            </tr>
+            <tr>
+              <td><bdi dir="ltr" class="en">ndigits</bdi></td>
+              <td>تعداد رقم‌های اعشار موردنظر.</td>
+              <td>اختیاری؛ مقدار پیش‌فرض <bdi dir="ltr" class="en">None</bdi></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        آرگومان <bdi dir="ltr" class="en">number</bdi> باید ارسال شود؛ اما
+        <bdi dir="ltr" class="en">ndigits</bdi> اختیاری است. وقتی آن را مشخص نکنیم،
+        مقدار پیش‌فرض تابع استفاده می‌شود و عدد به نزدیک‌ترین عدد صحیح گرد می‌شود.
+      </p>
+
+      <h3>آرگومان‌های موقعیتی و نام‌دار</h3>
+      <p>
+        در حالت معمول، پایتون آرگومان‌ها را بر اساس ترتیب قرارگیری به پارامترهای تابع
+        نسبت می‌دهد. به این روش، ارسال موقعیتی گفته می‌شود. در روش نام‌دار، نام پارامتر
+        را نیز همراه مقدار آن مشخص می‌کنیم.
+      </p>
+
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">round(1.68, 1)
+round(number=1.68, ndigits=1)</code></pre>
+      </div>
+
+      <div class="box note">
+        <p>
+          در هر دو دستور، مقدار عدد و دقت گرد کردن یکسان است؛ تفاوت فقط در شیوه مشخص کردن
+          آرگومان‌هاست. آرگومان نام‌دار باعث می‌شود نقش هر مقدار در فراخوانی روشن‌تر باشد.
+        </p>
+      </div>
+
+      <h3>شناخت آرگومان‌های تابع pow</h3>
+      <p>
+        تابع <bdi dir="ltr" class="en">pow()</bdi> برای محاسبه توان استفاده می‌شود.
+        برای شناخت ورودی‌های آن می‌توانیم مستندات را با
+        <bdi dir="ltr" class="en">help(pow)</bdi> مشاهده کنیم.
+      </p>
+
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">help(pow)</code></pre>
+      </div>
+
+      <p>
+        شکل ساده امضای تابع چنین است:
+        <bdi dir="ltr" class="en">pow(base, exp, mod=None)</bdi>.
+        آرگومان‌های <bdi dir="ltr" class="en">base</bdi> و
+        <bdi dir="ltr" class="en">exp</bdi> الزامی‌اند و
+        <bdi dir="ltr" class="en">mod</bdi> اختیاری است.
+      </p>
+
+      <div class="box important">
+        <p>
+          اگر در مستندات، برای یک آرگومان مقدار پیش‌فرضی مانند
+          <bdi dir="ltr" class="en">None</bdi> یا <bdi dir="ltr" class="en">False</bdi>
+          مشاهده کردید، معمولاً یعنی می‌توان آن آرگومان را ارسال نکرد و تابع در این حالت
+          از همان مقدار پیش‌فرض استفاده می‌کند.
+        </p>
+      </div>
+
+      <h3>چگونه تابع موردنیاز را پیدا کنیم؟</h3>
+      <p>
+        بسیاری از کارهای متداول در پایتون از قبل به شکل تابع آماده پیاده‌سازی شده‌اند.
+        وقتی با مسئله‌ای استاندارد روبه‌رو می‌شوید، پیش از نوشتن راه‌حل از ابتدا،
+        نام تابع مناسب و مستندات آن را جست‌وجو کنید. مستندات رسمی پایتون نیز توضیح می‌دهند
+        که هر تابع چه ورودی‌هایی می‌پذیرد و چگونه باید از آن استفاده کرد.
+      </p>
+    </section>
+
+    <section class="section green" id="builtins">
+      <h2 class="section-title">۳. توابع آماده و مرتب‌سازی داده‌ها</h2>
+
+      <p>
+        پایتون مجموعه‌ای از توابع آماده یا توکار
+        (<bdi dir="ltr" class="en">Built-in Functions</bdi>) دارد. تعدادی از آن‌ها را
+        در جلسات قبلی استفاده کرده‌اید.
+      </p>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>تابع</th>
+              <th>کاربرد</th>
+              <th>نمونه</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><bdi dir="ltr" class="en">print()</bdi></td>
+              <td>نمایش مقدار در خروجی</td>
+              <td><bdi dir="ltr" class="en">print("Hello")</bdi></td>
+            </tr>
+            <tr>
+              <td><bdi dir="ltr" class="en">type()</bdi></td>
+              <td>مشخص کردن نوع داده</td>
+              <td><bdi dir="ltr" class="en">type(3.0)</bdi></td>
+            </tr>
+            <tr>
+              <td><bdi dir="ltr" class="en">len()</bdi></td>
+              <td>محاسبه تعداد عناصر یا طول رشته</td>
+              <td><bdi dir="ltr" class="en">len([1, 2, 3])</bdi></td>
+            </tr>
+            <tr>
+              <td><bdi dir="ltr" class="en">int()</bdi></td>
+              <td>تبدیل مقدار به عدد صحیح</td>
+              <td><bdi dir="ltr" class="en">int(4.8)</bdi></td>
+            </tr>
+            <tr>
+              <td><bdi dir="ltr" class="en">float()</bdi></td>
+              <td>تبدیل مقدار به عدد اعشاری</td>
+              <td><bdi dir="ltr" class="en">float(4)</bdi></td>
+            </tr>
+            <tr>
+              <td><bdi dir="ltr" class="en">str()</bdi></td>
+              <td>تبدیل مقدار به رشته</td>
+              <td><bdi dir="ltr" class="en">str(25)</bdi></td>
+            </tr>
+            <tr>
+              <td><bdi dir="ltr" class="en">bool()</bdi></td>
+              <td>تبدیل مقدار به مقدار منطقی</td>
+              <td><bdi dir="ltr" class="en">bool(1)</bdi></td>
+            </tr>
+            <tr>
+              <td><bdi dir="ltr" class="en">max()</bdi></td>
+              <td>یافتن بزرگ‌ترین مقدار</td>
+              <td><bdi dir="ltr" class="en">max([2, 5, 3])</bdi></td>
+            </tr>
+            <tr>
+              <td><bdi dir="ltr" class="en">round()</bdi></td>
+              <td>گرد کردن عدد</td>
+              <td><bdi dir="ltr" class="en">round(2.46, 1)</bdi></td>
+            </tr>
+            <tr>
+              <td><bdi dir="ltr" class="en">sorted()</bdi></td>
+              <td>مرتب‌سازی و برگرداندن فهرست جدید</td>
+              <td><bdi dir="ltr" class="en">sorted([3, 1, 2])</bdi></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>ترکیب چند تابع در یک مسئله</h3>
+      <p>
+        تابع‌ها را می‌توان در کنار عملگرها و متغیرها به کار برد. برای مثال، می‌توان دو فهرست
+        را با عملگر جمع به هم متصل کرد و سپس تابع
+        <bdi dir="ltr" class="en">sorted()</bdi> را برای مرتب‌سازی نتیجه فراخوانی کرد.
+      </p>
+
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">first = [11.25, 18.0, 20.0]
+second = [10.75, 9.50]
+
+full = first + second
+full_sorted = sorted(full, reverse=True)
+
+print(full_sorted)</code></pre>
+      </div>
+
+      <div class="box output">
+        <p>خروجی:</p>
+        <pre dir="ltr">[20.0, 18.0, 11.25, 10.75, 9.5]</pre>
+      </div>
+
+      <p>
+        در این مثال، ابتدا دو فهرست با <bdi dir="ltr" class="en">+</bdi> به هم متصل شده‌اند.
+        سپس تابع <bdi dir="ltr" class="en">sorted()</bdi> فهرست کامل را مرتب کرده است.
+        این تابع آرگومان <bdi dir="ltr" class="en">iterable</bdi> را دریافت می‌کند و دو آرگومان اختیاری
+        <bdi dir="ltr" class="en">key</bdi> و <bdi dir="ltr" class="en">reverse</bdi> نیز دارد.
+        آرگومان نام‌دار <bdi dir="ltr" class="en">reverse=True</bdi> ترتیب نزولی را مشخص می‌کند.
+      </p>
+
+      <div class="box note">
+        <p>
+          به‌طور پیش‌فرض، <bdi dir="ltr" class="en">sorted()</bdi> ترتیب صعودی را انتخاب می‌کند.
+          با ارسال <bdi dir="ltr" class="en">reverse=True</bdi> می‌توان ترتیب را نزولی کرد.
+          این تابع فهرست مرتب‌شده جدیدی برمی‌گرداند و فهرست ورودی را مستقیماً تغییر نمی‌دهد.
+        </p>
+      </div>
+    </section>
+
+    <section class="section purple" id="methods">
+      <h2 class="section-title">۴. متدها و اشیای پایتون</h2>
+
+      <h3>هر مقدار در پایتون یک شیء است</h3>
+      <p>
+        رشته، عدد اعشاری، عدد صحیح، مقدار منطقی و فهرست، همگی نمونه‌هایی از اشیای پایتون
+        (<bdi dir="ltr" class="en">Objects</bdi>) هستند. هر شیء نوع مشخصی دارد و علاوه بر
+        مقدار خود، می‌تواند مجموعه‌ای از قابلیت‌های مرتبط با نوعش را در اختیار ما قرار دهد.
+      </p>
+
+      <div class="definition">
+        <span class="definition__term">متد (Method)</span>
+        <p>
+          متد تابعی است که به یک شیء یا نوع مشخص تعلق دارد. متد را با استفاده از نقطه پس از
+          نام شیء فراخوانی می‌کنیم؛ به این روش، نگارش نقطه‌ای گفته می‌شود.
+        </p>
+      </div>
+
+      <h3>تفاوت تابع و متد</h3>
+      <div class="info-grid">
+        <article class="info-card">
+          <h4>تابع مستقل</h4>
+          <p>
+            نام تابع را می‌نویسیم و شیء یا داده موردنظر را داخل پرانتز به آن می‌دهیم.
+          </p>
+          <div class="code-block" data-lang="python">
+            <div class="code-block__header"><span class="code-block__lang"></span></div>
+            <pre><code class="language-python">max(fam)</code></pre>
+          </div>
+        </article>
+        <article class="info-card">
+          <h4>متد وابسته به شیء</h4>
+          <p>
+            ابتدا نام شیء، سپس نقطه و بعد نام متد را می‌نویسیم.
+          </p>
+          <div class="code-block" data-lang="python">
+            <div class="code-block__header"><span class="code-block__lang"></span></div>
+            <pre><code class="language-python">fam.index("mom")</code></pre>
+          </div>
+        </article>
+      </div>
+
+      <p>
+        تابع <bdi dir="ltr" class="en">max()</bdi> به‌صورت مستقل فراخوانی می‌شود؛
+        اما متد <bdi dir="ltr" class="en">index()</bdi> روی شیء فهرستی
+        <bdi dir="ltr" class="en">fam</bdi> اجرا می‌شود.
+        نوع شیء تعیین می‌کند چه متدهایی در دسترس باشند و هر متد چه رفتاری داشته باشد.
+      </p>
+
+      <h3>متدهای رشته و فهرست</h3>
+      <p>
+        برای نمونه، شیء رشته‌ای متدهایی مانند
+        <bdi dir="ltr" class="en">capitalize()</bdi> و
+        <bdi dir="ltr" class="en">replace()</bdi> دارد؛ در حالی که فهرست‌ها
+        متدهایی مانند <bdi dir="ltr" class="en">append()</bdi> و
+        <bdi dir="ltr" class="en">reverse()</bdi> را در اختیار می‌گذارند.
+      </p>
+
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">sister = "liz"
+
+print(sister.capitalize())
+print(sister.replace("z", "sa"))</code></pre>
+      </div>
+
+      <div class="box output">
+        <p>خروجی:</p>
+        <pre dir="ltr">Liz
+lisa</pre>
+      </div>
+
+      <p>
+        متد <bdi dir="ltr" class="en">capitalize()</bdi> حرف اول رشته را بزرگ می‌کند.
+        متد <bdi dir="ltr" class="en">replace()</bdi> نیز بخش مشخصی از رشته را با متن
+        دیگری جایگزین می‌کند. در این مثال، حرف
+        <bdi dir="ltr" class="en">z</bdi> با عبارت
+        <bdi dir="ltr" class="en">sa</bdi> جایگزین شده است.
+      </p>
+
+      <div class="box important">
+        <p>
+          ممکن است دو نوع شیء متدهایی با نام یکسان داشته باشند. برای مثال،
+          <bdi dir="ltr" class="en">index()</bdi> هم برای رشته و هم برای فهرست وجود دارد؛
+          اما در رشته جایگاه یک نویسه یا زیررشته را پیدا می‌کند و در فهرست جایگاه یک عنصر را.
+          رفتار متد به نوع شیئی بستگی دارد که آن را فراخوانی کرده است.
+        </p>
+      </div>
+    </section>
+
+    <section class="section orange" id="list-methods">
+      <h2 class="section-title">۵. متدهای پرکاربرد فهرست‌ها و رشته‌ها</h2>
+
+      <h3>متدهای index و count در فهرست</h3>
+      <p>
+        متد <bdi dir="ltr" class="en">index()</bdi> جایگاه اولین عنصر برابر با مقدار
+        موردنظر را برمی‌گرداند. متد <bdi dir="ltr" class="en">count()</bdi> نیز تعداد
+        دفعات تکرار یک مقدار در فهرست را محاسبه می‌کند.
+      </p>
+
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">fam = ["liz", 1.73, "emma", 1.68, "mom", 1.71, "dad", 1.89]
+
+print(fam.index("mom"))
+print(fam.count(1.73))</code></pre>
+      </div>
+
+      <div class="box output">
+        <p>خروجی:</p>
+        <pre dir="ltr">4
+1</pre>
+      </div>
+
+      <p>
+        نام مادر در اندیس ۴ قرار دارد و مقدار ۱٫۷۳ نیز فقط یک بار در این فهرست دیده می‌شود.
+        اگر مقدار موردنظر در فهرست وجود نداشته باشد، فراخوانی
+        <bdi dir="ltr" class="en">index()</bdi> خطای
+        <bdi dir="ltr" class="en">ValueError</bdi> ایجاد می‌کند.
+      </p>
+
+      <h3>متدهای پرکاربرد رشته</h3>
+      <p>
+        متدهای رشته معمولاً یک رشته جدید برمی‌گردانند و متن اصلی را تغییر نمی‌دهند.
+        در تمرین زیر، رشته <bdi dir="ltr" class="en">place</bdi> برابر با
+        <bdi dir="ltr" class="en">"poolhouse"</bdi> است.
+      </p>
+
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">place = "poolhouse"
+
+place_up = place.upper()
+
+print(place)
+print(place_up)
+print(place.count("o"))</code></pre>
+      </div>
+
+      <div class="box output">
+        <p>خروجی:</p>
+        <pre dir="ltr">poolhouse
+POOLHOUSE
+3</pre>
+      </div>
+
+      <p>
+        متد <bdi dir="ltr" class="en">upper()</bdi> نسخه‌ای با حروف بزرگ برمی‌گرداند؛
+        به همین دلیل مقدار اصلی <bdi dir="ltr" class="en">place</bdi> همچنان
+        <bdi dir="ltr" class="en">poolhouse</bdi> باقی مانده است.
+        متد <bdi dir="ltr" class="en">count()</bdi> در این مثال تعداد دفعات تکرار حرف
+        <bdi dir="ltr" class="en">o</bdi> را در رشته محاسبه می‌کند.
+      </p>
+
+      <h3>متدهای تغییردهنده فهرست</h3>
+      <p>
+        برخلاف بسیاری از متدهای رشته، تعدادی از متدهای فهرست خود فهرست اصلی را تغییر می‌دهند.
+        سه نمونه مهم عبارت‌اند از:
+      </p>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>متد</th>
+              <th>کاربرد</th>
+              <th>اثر بر فهرست اصلی</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><bdi dir="ltr" class="en">append()</bdi></td>
+              <td>افزودن یک عنصر به انتهای فهرست</td>
+              <td>فهرست را تغییر می‌دهد.</td>
+            </tr>
+            <tr>
+              <td><bdi dir="ltr" class="en">remove()</bdi></td>
+              <td>حذف اولین عنصر برابر با مقدار داده‌شده</td>
+              <td>فهرست را تغییر می‌دهد.</td>
+            </tr>
+            <tr>
+              <td><bdi dir="ltr" class="en">reverse()</bdi></td>
+              <td>معکوس کردن ترتیب عناصر</td>
+              <td>فهرست را تغییر می‌دهد.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>افزودن عنصر با append</h3>
+      <p>
+        متد <bdi dir="ltr" class="en">append()</bdi> یک عنصر را به انتهای همان فهرست
+        اضافه می‌کند. برای افزودن چند عنصر، می‌توانیم آن را چند بار فراخوانی کنیم.
+        برای نمونه، می‌توان نام و سپس قد خودمان را به فهرست اعضای خانواده افزود:
+      </p>
+
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">fam = ["liz", 1.73, "emma", 1.68, "mom", 1.71, "dad", 1.89]
+
+fam.append("me")
+fam.append(1.65)
+
+print(fam)</code></pre>
+      </div>
+
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">areas = [11.25, 18.0, 20.0, 10.75, 9.50]
+
+areas.append(24.5)
+areas.append(15.45)
+
+print(areas)</code></pre>
+      </div>
+
+      <div class="box output">
+        <p>خروجی:</p>
+        <pre dir="ltr">[11.25, 18.0, 20.0, 10.75, 9.5, 24.5, 15.45]</pre>
+      </div>
+
+      <h3>معکوس کردن ترتیب عناصر با reverse</h3>
+      <p>
+        پس از افزودن مقادیر، می‌توانیم با متد
+        <bdi dir="ltr" class="en">reverse()</bdi> ترتیب عناصر فهرست را معکوس کنیم.
+        این متد فهرست اصلی را درجا تغییر می‌دهد.
+      </p>
+
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">areas.reverse()
+print(areas)</code></pre>
+      </div>
+
+      <div class="box output">
+        <p>خروجی:</p>
+        <pre dir="ltr">[15.45, 24.5, 9.5, 10.75, 20.0, 18.0, 11.25]</pre>
+      </div>
+
+      <div class="box warning">
+        <p>
+          متدهایی مانند <bdi dir="ltr" class="en">append()</bdi> و
+          <bdi dir="ltr" class="en">reverse()</bdi> فهرست را تغییر می‌دهند و معمولاً
+          فهرست جدیدی به‌عنوان خروجی برنمی‌گردانند. بنابراین نتیجه آن‌ها را در متغیر دیگری
+          ذخیره نکنید، مگر آنکه عمداً بخواهید مقدار بازگشتی
+          <bdi dir="ltr" class="en">None</bdi> را دریافت کنید.
+        </p>
+      </div>
+
+      <p>
+        تفاوت مهم میان متدهای رشته و فهرست این است که بسیاری از متدهای رشته یک مقدار جدید
+        می‌سازند، اما متدهای تغییردهنده فهرست، همان شیء موجود را به‌روزرسانی می‌کنند.
+        هنگام استفاده از هر متد، مستندات آن را بررسی کنید تا بدانید آیا شیء اصلی تغییر می‌کند یا نه.
+      </p>
+    </section>
+
+    <section class="section red" id="packages">
+      <h2 class="section-title">۶. بسته‌ها و نصب آن‌ها</h2>
+
+      <h3>چرا به بسته‌ها نیاز داریم؟</h3>
+      <p>
+        توابع و متدهای آماده بسیار کاربردی‌اند؛ اما اگر تمام کدهایی که در جهان پایتون نوشته
+        شده‌اند در نصب اصلی زبان قرار بگیرند، محیط پایتون بیش از اندازه بزرگ و نگهداری آن دشوار
+        می‌شود. برای سازمان‌دهی کدهای قابل استفاده مجدد، از بسته‌ها استفاده می‌کنیم.
+      </p>
+
+      <div class="definition">
+        <span class="definition__term">بسته (Package) و ماژول (Module)</span>
+        <p>
+          ماژول معمولاً یک فایل پایتون است که می‌تواند شامل توابع، کلاس‌ها و متغیرها باشد.
+          بسته ساختاری برای سازمان‌دهی و کنار هم قرار دادن ماژول‌های مرتبط است تا قابلیت‌های
+          یک حوزه مشخص را در اختیار برنامه‌نویس قرار دهد.
+        </p>
+      </div>
+
+      <p>
+        بسته‌های زیادی برای علم داده توسعه داده شده‌اند. برای مثال:
+      </p>
+
+      <div class="concept-grid">
+        <article class="concept-card">
+          <div class="concept-card__icon" aria-hidden="true">🔢</div>
+          <h3><bdi dir="ltr" class="en">NumPy</bdi></h3>
+          <p>برای انجام محاسبات عددی کارآمد و کار با آرایه‌ها.</p>
+        </article>
+        <article class="concept-card">
+          <div class="concept-card__icon" aria-hidden="true">📊</div>
+          <h3><bdi dir="ltr" class="en">Matplotlib</bdi></h3>
+          <p>برای ساخت نمودارها و مصورسازی داده‌ها.</p>
+        </article>
+        <article class="concept-card">
+          <div class="concept-card__icon" aria-hidden="true">🤖</div>
+          <h3><bdi dir="ltr" class="en">scikit-learn</bdi></h3>
+          <p>برای ساخت مدل‌های یادگیری ماشین.</p>
+        </article>
+      </div>
+
+      <h3>نصب بسته با pip</h3>
+      <p>
+        همه بسته‌های موردنیاز از ابتدا همراه پایتون نصب نیستند. برای نصب بسته‌های اضافی،
+        معمولاً از ابزار مدیریت بسته پایتون یعنی
+        <bdi dir="ltr" class="en">pip</bdi> استفاده می‌کنیم.
+        دستور نصب باید در ترمینال یا خط فرمان اجرا شود.
+      </p>
+
+      <div class="code-block" data-lang="bash">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-bash">pip3 install numpy</code></pre>
+      </div>
+
+      <p>
+        در این مثال، بسته <bdi dir="ltr" class="en">numpy</bdi> نصب می‌شود.
+        پس از نصب، برای استفاده از قابلیت‌های آن در کد باید بسته یا بخش موردنیاز را وارد کنیم.
+      </p>
+
+      <div class="box note">
+        <p>
+          نصب بسته و وارد کردن بسته دو مرحله متفاوت‌اند: نصب، فایل‌های بسته را در محیط پایتون
+          در دسترس قرار می‌دهد؛ دستور <bdi dir="ltr" class="en">import</bdi> به برنامه اعلام
+          می‌کند که قصد استفاده از آن قابلیت‌ها را دارد.
+        </p>
+      </div>
+    </section>
+
+    <section class="section blue" id="imports">
+      <h2 class="section-title">۷. روش‌های مختلف وارد کردن بسته‌ها</h2>
+
+      <h3>وارد کردن کل بسته</h3>
+      <p>
+        برای استفاده از یک بسته، ابتدا آن را با دستور
+        <bdi dir="ltr" class="en">import</bdi> وارد می‌کنیم. برای نمونه، پس از وارد کردن
+        <bdi dir="ltr" class="en">NumPy</bdi> می‌توانیم تابع
+        <bdi dir="ltr" class="en">array()</bdi> را با پیشوند نام بسته فراخوانی کنیم.
+      </p>
+
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">import numpy
+
+values = numpy.array([1, 2, 3])
+print(values)</code></pre>
+      </div>
+
+      <p>
+        در این روش، نام بسته بخشی از مسیر دسترسی به قابلیت موردنظر است.
+        بنابراین مشخص است که تابع <bdi dir="ltr" class="en">array()</bdi> از کدام بسته آمده است.
+      </p>
+
+      <h3>وارد کردن بسته با نام مستعار</h3>
+      <p>
+        اگر نام بسته طولانی باشد یا بخواهیم کد کوتاه‌تری بنویسیم، می‌توانیم هنگام وارد کردن،
+        یک نام مستعار برای آن تعیین کنیم. نام مستعار رایج
+        <bdi dir="ltr" class="en">NumPy</bdi> برابر با
+        <bdi dir="ltr" class="en">np</bdi> است.
+      </p>
+
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">import numpy as np
+
+values = np.array([1, 2, 3])
+print(values)</code></pre>
+      </div>
+
+      <h3>وارد کردن فقط یک قابلیت مشخص</h3>
+      <p>
+        گاهی فقط به یک تابع یا قابلیت از بسته نیاز داریم. در این حالت می‌توانیم آن بخش را
+        مستقیماً وارد کنیم و هنگام استفاده دیگر نیازی به نوشتن نام بسته نداریم.
+      </p>
+
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">from numpy import array
+
+values = array([1, 2, 3])
+print(values)</code></pre>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>روش</th>
+              <th>دستور وارد کردن</th>
+              <th>نحوه فراخوانی آرایه</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>وارد کردن کل بسته</td>
+              <td><bdi dir="ltr" class="en">import numpy</bdi></td>
+              <td><bdi dir="ltr" class="en">numpy.array(...)</bdi></td>
+            </tr>
+            <tr>
+              <td>نام مستعار</td>
+              <td><bdi dir="ltr" class="en">import numpy as np</bdi></td>
+              <td><bdi dir="ltr" class="en">np.array(...)</bdi></td>
+            </tr>
+            <tr>
+              <td>وارد کردن انتخابی</td>
+              <td><bdi dir="ltr" class="en">from numpy import array</bdi></td>
+              <td><bdi dir="ltr" class="en">array(...)</bdi></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box important">
+        <p>
+          وارد کردن انتخابی، کد را کوتاه می‌کند؛ اما ممکن است در یک اسکریپت طولانی مشخص نباشد
+          که یک تابع از کدام بسته آمده است. به همین دلیل، وارد کردن کل بسته و استفاده از
+          پیشوند نام آن، در بسیاری از موقعیت‌ها خوانایی بیشتری دارد.
+        </p>
+      </div>
+
+      <h3>نمونه وارد کردن تابع از یک زیر‌بسته</h3>
+      <p>
+        فرض کنید تابع <bdi dir="ltr" class="en">inv()</bdi> در زیر‌بسته
+        <bdi dir="ltr" class="en">linalg</bdi> از بسته
+        <bdi dir="ltr" class="en">SciPy</bdi> قرار دارد و می‌خواهیم آن را با نام
+        <bdi dir="ltr" class="en">my_inv</bdi> فراخوانی کنیم.
+        در این حالت، تابع را هنگام import به نام دلخواه تبدیل می‌کنیم:
+      </p>
+
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">from scipy.linalg import inv as my_inv
+
+result = my_inv([[1, 2], [3, 4]])
+print(result)</code></pre>
+      </div>
+
+      <p>
+        عبارت <bdi dir="ltr" class="en">as my_inv</bdi> نام مستعار
+        <bdi dir="ltr" class="en">my_inv</bdi> را برای تابع اصلی
+        <bdi dir="ltr" class="en">inv</bdi> تعیین می‌کند. از این پس می‌توانیم تابع را
+        با همین نام جدید فراخوانی کنیم.
+      </p>
+
+      <h3>استفاده از بسته math برای محاسبات دایره</h3>
+      <p>
+        بسته <bdi dir="ltr" class="en">math</bdi> شامل ثابت‌ها و توابع ریاضی است.
+        یکی از مقادیر آن، عدد پی با نام <bdi dir="ltr" class="en">pi</bdi> است.
+        توجه کنید که <bdi dir="ltr" class="en">pi</bdi> در این مثال یک ثابت عددی است،
+        نه تابع.
+      </p>
+
+      <p>
+        اگر شعاع دایره را <bdi dir="ltr" class="en">r</bdi> در نظر بگیریم،
+        محیط دایره از رابطه ۲πr و مساحت آن از رابطه πr² به دست می‌آید.
+      </p>
+
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">import math
+
+r = 0.43
+C = 2 * r * math.pi
+A = math.pi * r ** 2
+
+print(C)
+print(A)</code></pre>
+      </div>
+
+      <div class="box output">
+        <p>خروجی تقریبی:</p>
+        <pre dir="ltr">2.701769682087222
+0.5808804816487527</pre>
+      </div>
+
+      <h3>وارد کردن انتخابی عدد پی</h3>
+      <p>
+        اگر فقط به مقدار <bdi dir="ltr" class="en">pi</bdi> نیاز داشته باشیم،
+        می‌توانیم آن را مستقیماً از بسته <bdi dir="ltr" class="en">math</bdi> وارد کنیم.
+        در این صورت دیگر لازم نیست هنگام استفاده، پیشوند
+        <bdi dir="ltr" class="en">math.</bdi> را بنویسیم.
+      </p>
+
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">from math import pi
+
+r = 0.43
+C = 2 * r * pi
+A = pi * r ** 2
+
+print(C)
+print(A)</code></pre>
+      </div>
+
+      <div class="box note">
+        <p>
+          هر دو روش نتیجه یکسانی تولید می‌کنند. در روش اول از
+          <bdi dir="ltr" class="en">math.pi</bdi> و در روش دوم از
+          <bdi dir="ltr" class="en">pi</bdi> استفاده می‌کنیم؛ تفاوت در شیوه دسترسی به مقدار است.
+        </p>
+      </div>
+    </section>
+
+    <section class="section gold" id="summary">
+      <h2 class="section-title">۸. جمع‌بندی جلسه</h2>
+
+      <div class="info-grid cols-3">
+        <article class="info-card">
+          <h4>توابع</h4>
+          <p>کدهای قابل استفاده مجدد هستند که می‌توانند ورودی دریافت کنند و خروجی برگردانند.</p>
+        </article>
+        <article class="info-card">
+          <h4>متدها</h4>
+          <p>قابلیت‌هایی وابسته به اشیا هستند و با نگارش نقطه‌ای فراخوانی می‌شوند.</p>
+        </article>
+        <article class="info-card">
+          <h4>بسته‌ها</h4>
+          <p>مجموعه‌ای سازمان‌یافته از ماژول‌ها و قابلیت‌های آماده برای کاربردهای مشخص هستند.</p>
+        </article>
+      </div>
+
+      <ul class="checklist">
+        <li><span class="step-number">۱</span> تابع را با نام آن و آرگومان‌های موردنیاز فراخوانی می‌کنیم.</li>
+        <li><span class="step-number">۲</span> آرگومان‌ها می‌توانند موقعیتی یا نام‌دار باشند و برخی از آن‌ها اختیاری‌اند.</li>
+        <li><span class="step-number">۳</span> با <bdi dir="ltr" class="en">help()</bdi> و در <bdi dir="ltr" class="en">IPython</bdi> با علامت سؤال می‌توان راهنمای تابع را دید.</li>
+        <li><span class="step-number">۴</span> متد با نقطه پس از نام شیء فراخوانی می‌شود و رفتار آن به نوع شیء بستگی دارد.</li>
+        <li><span class="step-number">۵</span> برخی متدها مانند <bdi dir="ltr" class="en">upper()</bdi> مقدار جدید برمی‌گردانند؛ برخی مانند <bdi dir="ltr" class="en">append()</bdi> فهرست اصلی را تغییر می‌دهند.</li>
+        <li><span class="step-number">۶</span> بسته‌ها قابلیت‌های آماده را سازمان‌دهی می‌کنند؛ با <bdi dir="ltr" class="en">pip</bdi> نصب و با <bdi dir="ltr" class="en">import</bdi> وارد می‌شوند.</li>
+        <li><span class="step-number">۷</span> می‌توان کل بسته، نام مستعار یا فقط یک قابلیت مشخص را وارد کرد.</li>
+      </ul>
+
+      <div class="box success">
+        <p>
+          اکنون می‌توانید از توابع و متدهای آماده برای کوتاه‌تر و خواناتر کردن کد استفاده کنید
+          و با وارد کردن بسته‌ها، قابلیت‌های تخصصی موردنیاز برای تحلیل داده را در اختیار بگیرید.
+        </p>
+      </div>
+    </section>
+
+    <section class="section green" id="quiz">
+      <h2 class="section-title">۹. آزمون تعاملی پایان جلسه</h2>
+      <p>
+        در این آزمون، تمرین‌های همین جلسه را مرور می‌کنید. پاسخ بعضی پرسش‌ها با انتخاب گزینه
+        و پاسخ برخی دیگر با تکمیل جای خالی بررسی می‌شود.
+      </p>
+
+      <section class="quiz-container" data-quiz>
+        <header class="quiz-header">
+          <div>
+            <strong>آزمون جلسه سوم</strong>
+            <p>۹ پرسش از توابع، متدها و بسته‌های پایتون</p>
+          </div>
+          <span class="quiz-counter" data-quiz-counter>۰ از ۹ سؤال پاسخ داده‌شده</span>
+        </header>
+
+        <div class="quiz-progress" role="progressbar" aria-label="پیشرفت آزمون">
+          <span class="quiz-progress__bar" data-quiz-progress></span>
+        </div>
+        <div class="quiz-progress-label">پیشرفت پاسخ‌گویی</div>
+
+        <article class="quiz-item"
+                 data-type="fill_text"
+                 data-points="1"
+                 data-feedback-correct="درست است؛ var1 یک فهرست چهارعضوی است و تبدیل True به عدد صحیح برابر ۱ می‌شود."
+                 data-feedback-incorrect="نوع var1 برابر list، طول آن ۴ و نتیجه int(True) برابر ۱ است.">
+          <h3 class="quiz-question">
+            <span class="quiz-question__number">۱</span>
+            متغیرهای زیر را در نظر بگیرید. نتیجه سه دستور خواسته‌شده را وارد کنید.
+          </h3>
+          <div class="code-block" data-lang="python">
+            <div class="code-block__header"><span class="code-block__lang"></span></div>
+            <pre><code class="language-python">var1 = [1, 2, 3, 4]
+var2 = True</code></pre>
+          </div>
+          <div class="quiz-field-grid">
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">نوع داده <bdi dir="ltr" class="en">var1</bdi></span>
+              <input class="quiz-control" type="text" data-answers="list" placeholder="نام نوع داده">
+            </label>
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">نتیجه <bdi dir="ltr" class="en">len(var1)</bdi></span>
+              <input class="quiz-control" type="text" data-answers="4" placeholder="طول فهرست">
+            </label>
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">نتیجه <bdi dir="ltr" class="en">int(var2)</bdi></span>
+              <input class="quiz-control" type="text" data-answers="1" placeholder="عدد صحیح">
+            </label>
+          </div>
+          <div class="quiz-submit-area">
+            <button class="quiz-action" type="button" data-quiz-submit>بررسی پاسخ‌ها</button>
+          </div>
+          <div class="quiz-feedback" data-quiz-feedback></div>
+        </article>
+
+        <article class="quiz-item"
+                 data-type="single_select"
+                 data-correct="c"
+                 data-points="1"
+                 data-feedback-correct="درست است؛ base و exp اجباری‌اند و mod آرگومان اختیاری است."
+                 data-feedback-incorrect="آرگومان‌های base و exp الزامی‌اند؛ mod با مقدار پیش‌فرض None اختیاری است.">
+          <h3 class="quiz-question">
+            <span class="quiz-question__number">۲</span>
+            کدام عبارت درباره آرگومان‌های تابع <bdi dir="ltr" class="en">pow()</bdi> درست است؟
+          </h3>
+          <div class="quiz-options">
+            <button class="quiz-option" type="button" data-value="a">
+              تابع <bdi dir="ltr" class="en">pow()</bdi> سه آرگومان
+              <bdi dir="ltr" class="en">base</bdi>، <bdi dir="ltr" class="en">exp</bdi> و
+              <bdi dir="ltr" class="en">mod</bdi> دارد و بدون <bdi dir="ltr" class="en">mod</bdi> خطا می‌دهد.
+            </button>
+            <button class="quiz-option" type="button" data-value="b">
+              تابع <bdi dir="ltr" class="en">pow()</bdi> سه آرگومان اجباری دارد:
+              <bdi dir="ltr" class="en">base</bdi>، <bdi dir="ltr" class="en">exp</bdi> و
+              <bdi dir="ltr" class="en">None</bdi>.
+            </button>
+            <button class="quiz-option" type="button" data-value="c">
+              آرگومان‌های <bdi dir="ltr" class="en">base</bdi> و
+              <bdi dir="ltr" class="en">exp</bdi> اجباری‌اند و
+              <bdi dir="ltr" class="en">mod</bdi> اختیاری است.
+            </button>
+            <button class="quiz-option" type="button" data-value="d">
+              تابع <bdi dir="ltr" class="en">pow()</bdi> فقط آرگومان‌های
+              <bdi dir="ltr" class="en">exp</bdi> و <bdi dir="ltr" class="en">mod</bdi>
+              را می‌گیرد و نبود <bdi dir="ltr" class="en">exp</bdi> خطا ایجاد می‌کند.
+            </button>
+          </div>
+          <div class="quiz-feedback" data-quiz-feedback></div>
+        </article>
+
+        <article class="quiz-item"
+                 data-type="fill_text"
+                 data-points="1"
+                 data-feedback-correct="درست است؛ دو فهرست ابتدا با + ترکیب و سپس با reverse=True به‌صورت نزولی مرتب می‌شوند."
+                 data-feedback-incorrect="ابتدا first و second را با + ترکیب کنید؛ سپس sorted را با آرگومان نام‌دار reverse=True فراخوانی کنید.">
+          <h3 class="quiz-question">
+            <span class="quiz-question__number">۳</span>
+            دو فهرست را به هم متصل و سپس به‌صورت نزولی مرتب کنید. عبارت‌های جای خالی را کامل کنید.
+          </h3>
+          <div class="code-block" data-lang="python">
+            <div class="code-block__header"><span class="code-block__lang"></span></div>
+            <pre><code class="language-python">first = [11.25, 18.0, 20.0]
+second = [10.75, 9.50]
+
+full = ...
+full_sorted = ...</code></pre>
+          </div>
+          <div class="quiz-field-grid">
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">عبارت سمت راست انتساب full</span>
+              <input class="quiz-control" type="text" data-answers="first + second" placeholder="عبارت اتصال دو فهرست">
+            </label>
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">عبارت سمت راست انتساب full_sorted</span>
+              <input class="quiz-control" type="text" data-answers="sorted(full, reverse=True)|sorted(full, reverse = True)" placeholder="فراخوانی تابع مرتب‌سازی">
+            </label>
+          </div>
+          <div class="quiz-submit-area">
+            <button class="quiz-action" type="button" data-quiz-submit>بررسی پاسخ‌ها</button>
+          </div>
+          <div class="quiz-feedback" data-quiz-feedback></div>
+        </article>
+
+        <article class="quiz-item"
+                 data-type="fill_text"
+                 data-points="1"
+                 data-feedback-correct="درست است؛ upper متن را بزرگ می‌کند، مقدار اصلی رشته تغییر نمی‌کند و حرف o سه بار تکرار شده است."
+                 data-feedback-incorrect="خروجی place_up برابر POOLHOUSE است؛ place همچنان poolhouse می‌ماند و تعداد oها برابر ۳ است.">
+          <h3 class="quiz-question">
+            <span class="quiz-question__number">۴</span>
+            رشته <bdi dir="ltr" class="en">place = "poolhouse"</bdi> را در نظر بگیرید.
+            نتیجه‌های خواسته‌شده را وارد کنید.
+          </h3>
+          <div class="quiz-field-grid">
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">مقدار <bdi dir="ltr" class="en">place_up</bdi> پس از <bdi dir="ltr" class="en">upper()</bdi></span>
+              <input class="quiz-control" type="text" data-answers="POOLHOUSE" placeholder="رشته با حروف بزرگ">
+            </label>
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">مقدار اصلی <bdi dir="ltr" class="en">place</bdi></span>
+              <input class="quiz-control" type="text" data-answers="poolhouse" placeholder="رشته اصلی">
+            </label>
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">نتیجه <bdi dir="ltr" class="en">place.count("o")</bdi></span>
+              <input class="quiz-control" type="text" data-answers="3" placeholder="تعداد تکرار">
+            </label>
+          </div>
+          <div class="quiz-submit-area">
+            <button class="quiz-action" type="button" data-quiz-submit>بررسی پاسخ‌ها</button>
+          </div>
+          <div class="quiz-feedback" data-quiz-feedback></div>
+        </article>
+
+        <article class="quiz-item"
+                 data-type="fill_text"
+                 data-points="1"
+                 data-feedback-correct="درست است؛ مقدار 20.0 در اندیس ۲ قرار دارد و 9.50 یک بار تکرار شده است."
+                 data-feedback-incorrect="اندیس مقدار 20.0 برابر ۲ و تعداد تکرار مقدار 9.50 برابر ۱ است.">
+          <h3 class="quiz-question">
+            <span class="quiz-question__number">۵</span>
+            در فهرست زیر، خروجی دو متد را وارد کنید.
+          </h3>
+          <div class="code-block" data-lang="python">
+            <div class="code-block__header"><span class="code-block__lang"></span></div>
+            <pre><code class="language-python">areas = [11.25, 18.0, 20.0, 10.75, 9.50]</code></pre>
+          </div>
+          <div class="quiz-field-grid">
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">نتیجه <bdi dir="ltr" class="en">areas.index(20.0)</bdi></span>
+              <input class="quiz-control" type="text" data-answers="2" placeholder="اندیس عنصر">
+            </label>
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">نتیجه <bdi dir="ltr" class="en">areas.count(9.50)</bdi></span>
+              <input class="quiz-control" type="text" data-answers="1" placeholder="تعداد تکرار">
+            </label>
+          </div>
+          <div class="quiz-submit-area">
+            <button class="quiz-action" type="button" data-quiz-submit>بررسی پاسخ‌ها</button>
+          </div>
+          <div class="quiz-feedback" data-quiz-feedback></div>
+        </article>
+
+        <article class="quiz-item"
+                 data-type="fill_text"
+                 data-points="1"
+                 data-feedback-correct="درست است؛ دو مقدار با append به انتهای فهرست اضافه و سپس ترتیب عناصر معکوس می‌شود."
+                 data-feedback-incorrect="از append برای افزودن هر مقدار و از reverse برای معکوس کردن ترتیب فهرست استفاده کنید.">
+          <h3 class="quiz-question">
+            <span class="quiz-question__number">۶</span>
+            سه فراخوانی لازم برای افزودن دو مقدار و معکوس کردن ترتیب فهرست را کامل کنید.
+          </h3>
+          <div class="quiz-field-grid">
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">افزودن مقدار 24.5</span>
+              <input class="quiz-control" type="text" data-answers="areas.append(24.5)" placeholder="فراخوانی متد">
+            </label>
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">افزودن مقدار 15.45</span>
+              <input class="quiz-control" type="text" data-answers="areas.append(15.45)" placeholder="فراخوانی متد">
+            </label>
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">معکوس کردن ترتیب فهرست</span>
+              <input class="quiz-control" type="text" data-answers="areas.reverse()" placeholder="فراخوانی متد">
+            </label>
+          </div>
+          <div class="quiz-submit-area">
+            <button class="quiz-action" type="button" data-quiz-submit>بررسی پاسخ‌ها</button>
+          </div>
+          <div class="quiz-feedback" data-quiz-feedback></div>
+        </article>
+
+        <article class="quiz-item"
+                 data-type="fill_text"
+                 data-points="1"
+                 data-feedback-correct="درست است؛ بسته math وارد شده و هر دو فرمول با math.pi محاسبه می‌شوند."
+                 data-feedback-incorrect="ابتدا import math را بنویسید؛ محیط برابر 2 × r × math.pi و مساحت برابر math.pi × r به توان ۲ است.">
+          <h3 class="quiz-question">
+            <span class="quiz-question__number">۷</span>
+            برای محاسبه محیط و مساحت دایره با شعاع ۰٫۴۳، جای خالی‌ها را کامل کنید.
+          </h3>
+          <div class="quiz-field-grid">
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">دستور وارد کردن بسته</span>
+              <input class="quiz-control" type="text" data-answers="import math" placeholder="دستور import">
+            </label>
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">عبارت محاسبه محیط C</span>
+              <input class="quiz-control" type="text" data-answers="2 * 0.43 * math.pi|2*0.43*math.pi" placeholder="فرمول محیط">
+            </label>
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">عبارت محاسبه مساحت A</span>
+              <input class="quiz-control" type="text" data-answers="math.pi * 0.43 ** 2|math.pi*0.43**2" placeholder="فرمول مساحت">
+            </label>
+          </div>
+          <div class="quiz-submit-area">
+            <button class="quiz-action" type="button" data-quiz-submit>بررسی پاسخ‌ها</button>
+          </div>
+          <div class="quiz-feedback" data-quiz-feedback></div>
+        </article>
+
+        <article class="quiz-item"
+                 data-type="fill_text"
+                 data-points="1"
+                 data-feedback-correct="درست است؛ با وارد کردن انتخابی pi، دیگر نیازی به پیشوند math نیست."
+                 data-feedback-incorrect="از from math import pi استفاده کنید و در فرمول‌ها pi را بدون پیشوند math به کار ببرید.">
+          <h3 class="quiz-question">
+            <span class="quiz-question__number">۸</span>
+            همان محاسبه را این بار با وارد کردن انتخابی مقدار <bdi dir="ltr" class="en">pi</bdi> انجام دهید.
+          </h3>
+          <div class="quiz-field-grid">
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">دستور وارد کردن انتخابی</span>
+              <input class="quiz-control" type="text" data-answers="from math import pi" placeholder="دستور import">
+            </label>
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">عبارت محاسبه محیط C</span>
+              <input class="quiz-control" type="text" data-answers="2 * 0.43 * pi|2*0.43*pi" placeholder="فرمول محیط">
+            </label>
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">عبارت محاسبه مساحت A</span>
+              <input class="quiz-control" type="text" data-answers="pi * 0.43 ** 2|pi*0.43**2" placeholder="فرمول مساحت">
+            </label>
+          </div>
+          <div class="quiz-submit-area">
+            <button class="quiz-action" type="button" data-quiz-submit>بررسی پاسخ‌ها</button>
+          </div>
+          <div class="quiz-feedback" data-quiz-feedback></div>
+        </article>
+
+        <article class="quiz-item"
+                 data-type="single_select"
+                 data-correct="d"
+                 data-points="1"
+                 data-feedback-correct="درست است؛ تابع inv از زیر‌بسته scipy.linalg وارد و با نام my_inv در دسترس قرار می‌گیرد."
+                 data-feedback-incorrect="برای آنکه بتوانید my_inv را مستقیماً فراخوانی کنید، باید inv را از scipy.linalg وارد و با as به my_inv تغییر نام دهید.">
+          <h3 class="quiz-question">
+            <span class="quiz-question__number">۹</span>
+            برای آنکه بتوانید تابع <bdi dir="ltr" class="en">my_inv()</bdi> را مستقیماً فراخوانی کنید،
+            کدام دستور import درست است؟
+          </h3>
+          <div class="quiz-options">
+            <button class="quiz-option" type="button" data-value="a" dir="ltr">
+              <bdi dir="ltr" class="en">import scipy</bdi>
+            </button>
+            <button class="quiz-option" type="button" data-value="b" dir="ltr">
+              <bdi dir="ltr" class="en">import scipy.linalg</bdi>
+            </button>
+            <button class="quiz-option" type="button" data-value="c" dir="ltr">
+              <bdi dir="ltr" class="en">from scipy.linalg import my_inv</bdi>
+            </button>
+            <button class="quiz-option" type="button" data-value="d" dir="ltr">
+              <bdi dir="ltr" class="en">from scipy.linalg import inv as my_inv</bdi>
+            </button>
+          </div>
+          <div class="quiz-feedback" data-quiz-feedback></div>
+        </article>
+
+        <div class="quiz-result" data-quiz-result aria-live="polite">
+          <strong class="quiz-result__score" data-quiz-score>نتیجه آزمون</strong>
+          <span data-quiz-result-detail></span>
+        </div>
+
+        <div class="quiz-actions">
+          <button class="quiz-action quiz-action--secondary quiz-reset" type="button" data-quiz-reset>
+            ↻ شروع مجدد آزمون
+          </button>
+        </div>
+        <span class="quiz-score">امتیاز نهایی پس از پاسخ‌گویی به هر ۹ سؤال نمایش داده می‌شود.</span>
+      </section>
+    </section>
+
+    <nav class="lesson-navigation" aria-label="ناوبری درس">
+      <a class="lesson-navigation__link" href="Lesson_02.html">
+        <span>
+          <span class="lesson-navigation__label">جلسه قبل</span>
+          <span class="lesson-navigation__title">فهرست‌ها در پایتون</span>
+        </span>
+        <span class="lesson-navigation__arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="lesson-navigation__link lesson-navigation__link--next" href="Lesson_04.html">
+        <span>
+          <span class="lesson-navigation__label">جلسه بعد</span>
+          <span class="lesson-navigation__title">ادامه مسیر یادگیری پایتون</span>
+        </span>
+        <span class="lesson-navigation__arrow" aria-hidden="true">←</span>
+      </a>
+    </nav>
+
+    <section class="social">
+      <h2>پایان جلسه سوم</h2>
+      <p>
+        با تمرین توابع، متدها و روش‌های وارد کردن بسته‌ها، کدهای خود را کوتاه‌تر،
+        خواناتر و آماده‌تر برای پروژه‌های علم داده کنید.
+      </p>
+      <div class="buttons">
+        <a class="btn telegram" href="https://t.me/matcub" target="_blank" rel="noopener noreferrer">کانال تلگرام</a>
+        <a class="btn instagram" href="https://www.instagram.com/matcub_official/" target="_blank" rel="noopener noreferrer">اینستاگرام</a>
+        <a class="btn btn-dark" href="#top">بازگشت به ابتدای صفحه ↑</a>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      MATCUB · <bdi dir="ltr" class="en">Python for Data Science</bdi> · <bdi dir="ltr" class="en">Lesson 03</bdi>
+    </footer>
+  </main>
+</body>
+</html>

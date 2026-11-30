@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head><style data-atlas-ui-policy="v3">
+[data-testid="accounts-profile-button"],
+[data-testid="profile-menu-button"],
+.accounts-profile-button,
+[aria-label="Open profile menu"],
+[data-testid*="history-item"][data-testid*="options"],
+[aria-label="Open conversation options"],
+[data-testid="conversation-options-button"],
+[data-sidebar-item="true"] .trailing button.__menu-item-trailing-btn,
+[data-sidebar-item="true"] .trailing-pair button.__menu-item-trailing-btn,
+[data-sidebar-item="true"] .trailing [data-trailing-button],
+[data-sidebar-item="true"] .trailing-pair [data-trailing-button],
+.trailing.highlight button.__menu-item-trailing-btn,
+.trailing.highlight [data-trailing-button],
+button[aria-label="Show project details"],
+button[aria-label*="project details" i],
+[data-testid*="delete" i],
+[aria-label*="delete" i],
+[role="menuitem"][data-testid*="delete" i],
+a[href*="/settings"],
+[data-testid="settings-button"],
+[data-atlas-ui-restricted="true"] {
+	display: none !important;
+	visibility: hidden !important;
+	pointer-events: none !important;
+}
+button.__menu-item-trailing-btn[aria-label="New project"],
+button.__menu-item-trailing-btn[aria-label="Organize chats"],
+button[data-trailing-button][aria-label="New project"],
+button[data-trailing-button][aria-label="Organize chats"] {
+	display: inline-flex !important;
+	visibility: visible !important;
+	pointer-events: auto !important;
+}
+#atlas-logout-container {
+	position: fixed;
+	bottom: var(--atlas-sidebar-bottom, 0);
+	left: var(--atlas-sidebar-left, 0);
+	width: var(--atlas-sidebar-width, 0);
+	z-index: 2147483647;
+	padding: 8px 10px max(12px, env(safe-area-inset-bottom));
+	box-sizing: border-box;
+	pointer-events: none;
+}
+#atlas-logout-container[data-visible="false"] { display: none !important; }
+#atlas-logout-button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: 100%;
+	padding: 10px 14px;
+	border: 0;
+	border-radius: 12px;
+	background: linear-gradient(135deg, #fff, #f8f8f8);
+	color: #141313;
+	box-shadow: 0 4px 15px rgb(0 0 0 / 30%);
+	cursor: pointer;
+	font: 600 14px ui-sans-serif, system-ui, sans-serif;
+	pointer-events: auto;
+}
+#atlas-logout-button:hover { transform: translateY(-2px); }
+#atlas-logout-button svg { width: 18px; height: 18px; }
+</style><script data-atlas-ui-policy-runtime="v3">(()=>{if(window.__atlasUiPolicyV3)return;window.__atlasUiPolicyV3=true;const allowed=new Set(["new project","organize chats"]),selector='[role="menuitem"],[role="button"],button',restrict=root=>{const nodes=[];if(root&&root.nodeType===Node.ELEMENT_NODE&&root.matches&&root.matches(selector))nodes.push(root);if(root&&root.querySelectorAll)root.querySelectorAll(selector).forEach(node=>nodes.push(node));nodes.forEach(node=>{if(node.closest("#atlas-logout-container"))return;const label=(node.getAttribute("aria-label")||"").trim().toLowerCase();if(allowed.has(label))return;const text=(node.textContent||"").replace(/\s+/g," ").trim().toLowerCase();if(/\b(delete|remove)\b/.test(text)||text.includes("حذف"))node.dataset.atlasUiRestricted="true"})},sidebar=()=>{const selectors=['[data-testid="sidebar"]','[data-testid="left-sidebar"]','[data-testid="conversation-sidebar"]','[data-sidebar]','aside','nav[aria-label*="chat" i]','nav[aria-label*="navigation" i]'],mobile=matchMedia("(max-width: 768px)").matches,candidates=[];selectors.forEach((value,index)=>{try{document.querySelectorAll(value).forEach(element=>{if(!(element instanceof HTMLElement)||candidates.some(item=>item.element===element))return;const rect=element.getBoundingClientRect(),style=getComputedStyle(element),visible=rect.width>=48&&rect.width<=Math.min(440,innerWidth)&&rect.height>120&&rect.right>0&&rect.left<innerWidth&&rect.bottom>0&&rect.top<innerHeight&&style.display!=="none"&&style.visibility!=="hidden"&&parseFloat(style.opacity||"1")>0;if(!visible||(mobile&&rect.width<180))return;candidates.push({element,rect,score:(selectors.length-index)*100000-Math.max(0,rect.left)*100+Math.min(rect.height,innerHeight)+Math.min(rect.width,400)})})}catch{}});candidates.sort((a,b)=>b.score-a.score);return candidates[0]||null},ensureLogout=()=>{if(!document.body)return;let container=document.getElementById("atlas-logout-container");if(!container){container=document.createElement("div");container.id="atlas-logout-container";container.innerHTML='<button id="atlas-logout-button" type="button" aria-label="خروج از سامانه"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg><span>خروج</span></button>';container.querySelector("button").addEventListener("click",()=>{if(confirm("آیا مطمئن هستید که می‌خواهید خارج شوید؟"))location.assign("/logout")});document.body.appendChild(container)}if(container.parentElement!==document.body)document.body.appendChild(container);const host=sidebar();if(!host){container.dataset.visible="false";return}container.dataset.visible="true";container.style.setProperty("--atlas-sidebar-left",host.rect.left+"px");container.style.setProperty("--atlas-sidebar-width",Math.max(48,Math.min(host.rect.width,innerWidth))+"px");container.style.setProperty("--atlas-sidebar-bottom",Math.max(0,innerHeight-host.rect.bottom)+"px")},start=()=>{if(!document.body)return;restrict(document.body);ensureLogout();let queued=false;const pending=new Set,schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{pending.forEach(restrict);pending.clear();ensureLogout();queued=false})};new MutationObserver(records=>{let changed=false;records.forEach(record=>{if(record.target instanceof Element&&record.target.closest("#atlas-logout-container"))return;changed=true;record.addedNodes.forEach(node=>{if(node.nodeType===Node.ELEMENT_NODE)pending.add(node)})});if(changed)schedule()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style","hidden","aria-expanded","aria-hidden","data-state"]});addEventListener("resize",schedule,{passive:true});document.addEventListener("transitionend",schedule,true)};document.readyState==="loading"?document.addEventListener("DOMContentLoaded",start,{once:true}):start()})();</script><script data-atlas-runtime="v3">(()=>{const h=new Set(["chatgpt.com","chat.openai.com"]),r=u=>{try{const s=typeof u==="string"?u:u instanceof URL?u.href:null;if(!s)return u;const x=new URL(s,location.href);if(!h.has(x.hostname))return u;x.protocol=x.protocol==="wss:"||x.protocol==="ws:"?(location.protocol==="https:"?"wss:":"ws:"):location.protocol;x.host=location.host;return x.href}catch{return u}};if(window.fetch){const f=window.fetch;window.fetch=new Proxy(f,{apply(t,a,g){const i=g[0];if(i instanceof Request){const n=r(i.url);if(n!==i.url)g[0]=new Request(n,i)}else g[0]=r(i);return Reflect.apply(t,a,g)}})}if(window.XMLHttpRequest){const o=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u,...a){return o.call(this,m,r(u),...a)}}if(window.WebSocket){const W=window.WebSocket;window.WebSocket=new Proxy(W,{construct(t,a,n){a[0]=r(a[0]);return Reflect.construct(t,a,n)}})}if(window.EventSource){const E=window.EventSource;window.EventSource=new Proxy(E,{construct(t,a,n){a[0]=r(a[0]);return Reflect.construct(t,a,n)}})}if(navigator.sendBeacon){const b=navigator.sendBeacon.bind(navigator);navigator.sendBeacon=new Proxy(b,{apply(t,a,g){g[0]=r(g[0]);return Reflect.apply(t,a,g)}})}})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#061321">
+  <meta name="description" content="مسیر جامع یادگیری تحلیل داده با پایتون در MATCUB؛ شامل ۹ دوره آموزشی و پروژه‌های عملی، از مبانی پایتون تا تحلیل آماری و آزمون فرضیه.">
+  <meta property="og:title" content="MATCUB | مسیر حرفه‌ای تحلیل داده با پایتون">
+  <meta property="og:description" content="۹ دوره آموزشی، پروژه‌های عملی و شروع رایگان مسیر یادگیری تحلیل داده با پایتون.">
+  <meta property="og:type" content="website">
+  <title>MATCUB | مسیر حرفه‌ای تحلیل داده با پایتون</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <main class="landing-page" id="top">
+    <header class="landing-header">
+      <a class="landing-brand" href="#top" aria-label="MATCUB - صفحه اصلی">
+        <span class="brand-symbol" aria-hidden="true">M<span>.</span></span>
+        <span class="brand-name">MATCUB</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-caption">PYTHON DATA ANALYTICS</span>
+      </a>
+
+      <nav class="landing-nav" aria-label="ناوبری صفحه">
+        <a href="#roadmap">نقشه راه</a>
+        <a href="#projects">پروژه‌های عملی</a>
+      </nav>
+
+      <a class="header-social" href="https://t.me/matcub" target="_blank" rel="noopener noreferrer">
+        <span aria-hidden="true">↗</span> کانال تلگرام
+      </a>
+    </header>
+
+    <section class="landing-hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <div class="hero-eyebrow"><span class="eyebrow-pulse" aria-hidden="true"></span> مسیر یادگیری مهارت‌های داده</div>
+        <h1 id="page-title">از داده تا تصمیم؛<br><span>تحلیل داده با پایتون</span></h1>
+        <p class="hero-description">
+          از اولین قدم‌های برنامه‌نویسی تا پاک‌سازی داده، مصورسازی و تحلیل آماری؛
+          مهارت‌های یک تحلیلگر داده را قدم‌به‌قدم یاد بگیر.
+        </p>
+        <div class="hero-highlights" aria-label="ویژگی‌های مسیر آموزشی">
+          <span><b>۹</b> دوره آموزشی</span>
+          <i aria-hidden="true"></i>
+          <span><b>۵</b> پروژه عملی</span>
+          <i aria-hidden="true"></i>
+          <span>بدون نیاز به تجربه کدنویسی</span>
+        </div>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-orbit art-orbit--one"></div>
+        <div class="art-orbit art-orbit--two"></div>
+        <div class="art-panel">
+          <div class="art-panel-top"><span></span><span></span><span></span><b>DATA / INSIGHT</b></div>
+          <svg class="data-chart" viewBox="0 0 360 160" role="img" aria-label="نمودار تزئینی رشد داده">
+            <defs>
+              <linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stop-color="#54d6ee" stop-opacity=".32" />
+                <stop offset="1" stop-color="#54d6ee" stop-opacity="0" />
+              </linearGradient>
+              <linearGradient id="chartLine" x1="0" x2="1">
+                <stop offset="0" stop-color="#4fc3f7" />
+                <stop offset="1" stop-color="#ffd54f" />
+              </linearGradient>
+            </defs>
+            <g stroke="#8aa5ba" stroke-opacity=".14" stroke-width="1">
+              <path d="M16 20H344 M16 58H344 M16 96H344 M16 134H344" />
+              <path d="M56 12V142 M124 12V142 M192 12V142 M260 12V142 M328 12V142" />
+            </g>
+            <path d="M16 124 C42 115 49 90 76 96 S115 113 140 76 S183 84 207 60 S245 76 270 42 S315 52 344 18 L344 145 L16 145Z" fill="url(#chartFill)" />
+            <path d="M16 124 C42 115 49 90 76 96 S115 113 140 76 S183 84 207 60 S245 76 270 42 S315 52 344 18" fill="none" stroke="url(#chartLine)" stroke-width="3.5" stroke-linecap="round" />
+            <g fill="#ffd54f" stroke="#10283a" stroke-width="3">
+              <circle cx="140" cy="76" r="5" /><circle cx="207" cy="60" r="5" /><circle cx="270" cy="42" r="5" />
+            </g>
+          </svg>
+          <div class="chart-bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="art-panel-bottom"><span>RAW DATA</span><span class="art-arrow">→</span><strong>INSIGHT</strong></div>
+        </div>
+        <div class="floating-tag floating-tag--python"><span>Py</span> PYTHON</div>
+        <div class="floating-tag floating-tag--chart">▥ &nbsp; DATA ANALYSIS</div>
+      </div>
+
+      <div class="free-ribbon"><span class="free-star" aria-hidden="true">✦</span><span><strong>دوره اول کاملاً رایگان است</strong><small>یادگیری را همین امروز شروع کن</small></span></div>
+    </section>
+
+    <section class="roadmap-section" id="roadmap" aria-labelledby="roadmap-title">
+      <div class="section-heading">
+        <div>
+          <span class="section-kicker">THE LEARNING ROADMAP</span>
+          <h2 id="roadmap-title">نقشه راه یادگیری</h2>
+        </div>
+        <p>۹ گام پیوسته؛ از مبانی پایتون تا تحلیل آماری و آزمون فرضیه</p>
+      </div>
+
+      <div class="course-grid">
+        <article class="course-card course-card--free">
+          <div class="course-card-top"><span class="course-number">01</span><span class="course-status">FREE · رایگان</span></div>
+          <h3><bdi dir="ltr" class="en">Introduction to Python</bdi></h3>
+          <p>مبانی پایتون و انواع داده · لیست‌ها · توابع و بسته‌ها · آرایه‌های <bdi dir="ltr" class="en">NumPy</bdi></p>
+        </article>
+
+        <article class="course-card">
+          <div class="course-card-top"><span class="course-number">02</span><span class="course-stage">PYTHON SKILLS</span></div>
+          <h3><bdi dir="ltr" class="en">Intermediate Python</bdi></h3>
+          <p>نمودار با <bdi dir="ltr" class="en">Matplotlib</bdi> · دیکشنری و <bdi dir="ltr" class="en">Pandas</bdi> · منطق و شرط‌ها · حلقه‌ها</p>
+        </article>
+
+        <article class="course-card">
+          <div class="course-card-top"><span class="course-number">03</span><span class="course-stage">DATA WRANGLING</span></div>
+          <h3><bdi dir="ltr" class="en">Data Manipulation with pandas</bdi></h3>
+          <p>کار با <bdi dir="ltr" class="en">DataFrame</bdi> · فیلتر و مرتب‌سازی · آمار گروهی و Pivot · داده‌های گمشده و CSV</p>
+        </article>
+
+        <article class="course-card">
+          <div class="course-card-top"><span class="course-number">04</span><span class="course-stage">DATA WRANGLING</span></div>
+          <h3><bdi dir="ltr" class="en">Joining Data with pandas</bdi></h3>
+          <p>انواع <bdi dir="ltr" class="en">Join</bdi> و <bdi dir="ltr" class="en">Merge</bdi> · اتصال چند جدول · داده‌های زمانی · تغییر شکل داده</p>
+        </article>
+
+        <article class="course-card">
+          <div class="course-card-top"><span class="course-number">05</span><span class="course-stage">STATISTICS</span></div>
+          <h3><bdi dir="ltr" class="en">Introduction to Statistics in Python</bdi></h3>
+          <p>آمار توصیفی · احتمال و توزیع‌ها · قضیه حد مرکزی · همبستگی و طراحی آزمایش</p>
+        </article>
+
+        <article class="course-card">
+          <div class="course-card-top"><span class="course-number">06</span><span class="course-stage">VISUALIZATION</span></div>
+          <h3><bdi dir="ltr" class="en">Introduction to Data Visualization with Seaborn</bdi></h3>
+          <p>نمودارهای پراکندگی و خطی · نمودارهای دسته‌ای · زیرنمودارها · شخصی‌سازی بصری</p>
+        </article>
+
+        <article class="course-card">
+          <div class="course-card-top"><span class="course-number">07</span><span class="course-stage">EXPLORATION</span></div>
+          <h3><bdi dir="ltr" class="en">Exploratory Data Analysis in Python</bdi></h3>
+          <p>شناخت و اعتبارسنجی داده · پاک‌سازی و داده‌های پرت · روابط و همبستگی · ساخت ویژگی و فرضیه</p>
+        </article>
+
+        <article class="course-card">
+          <div class="course-card-top"><span class="course-number">08</span><span class="course-stage">INFERENCE</span></div>
+          <h3><bdi dir="ltr" class="en">Sampling in Python</bdi></h3>
+          <p>روش‌های نمونه‌گیری · توزیع نمونه‌گیری · خطای استاندارد · بوت‌استرپ و فاصله اطمینان</p>
+        </article>
+
+        <article class="course-card">
+          <div class="course-card-top"><span class="course-number">09</span><span class="course-stage">INFERENCE</span></div>
+          <h3><bdi dir="ltr" class="en">Hypothesis Testing in Python</bdi></h3>
+          <p>مفهوم <bdi dir="ltr" class="en">p-value</bdi> · آزمون‌های <bdi dir="ltr" class="en">t</bdi> و <bdi dir="ltr" class="en">ANOVA</bdi> · کای‌دو · آزمون‌های ناپارامتری</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="projects-section" id="projects" aria-labelledby="projects-title">
+      <div class="projects-heading">
+        <div><span class="section-kicker">PRACTICE WITH REAL DATA</span><h2 id="projects-title">پروژه‌های عملی</h2></div>
+        <span class="projects-count">05 <small>PROJECTS</small></span>
+      </div>
+      <div class="project-grid">
+        <article class="project-card"><span class="project-index">PROJECT 01</span><h3><bdi dir="ltr" class="en">Investigating Netflix Movies</bdi></h3><p>بررسی فیلم‌های دهه ۹۰، مدت‌زمان رایج و فیلم‌های اکشن کوتاه</p></article>
+        <article class="project-card"><span class="project-index">PROJECT 02</span><h3><bdi dir="ltr" class="en">Exploring NYC Public School Test Result Scores</bdi></h3><p>تحلیل نمرات ریاضی، مدارس برتر و تفاوت عملکرد مناطق شهر</p></article>
+        <article class="project-card"><span class="project-index">PROJECT 03</span><h3><bdi dir="ltr" class="en">Visualizing the History of Nobel Prize Winners</bdi></h3><p>بررسی الگوهای جنسیت، کشور، دهه و برندگان تکراری</p></article>
+        <article class="project-card"><span class="project-index">PROJECT 04</span><h3><bdi dir="ltr" class="en">Analyzing Crime in Los Angeles</bdi></h3><p>تحلیل فراوانی جرم بر اساس ساعت، منطقه و گروه سنی</p></article>
+        <article class="project-card"><span class="project-index">PROJECT 05</span><h3><bdi dir="ltr" class="en">Hypothesis Testing with Men’s and Women’s Soccer Matches</bdi></h3><p>آزمون فرضیه و مقایسه تعداد گل در مسابقات بین‌المللی</p></article>
+      </div>
+    </section>
+
+    <footer class="landing-footer" id="start">
+      <div class="footer-message"><span class="footer-kicker">YOUR JOURNEY STARTS HERE</span><strong>اولین قدم را رایگان بردار.</strong></div>
+      <a class="start-button" href="Lesson_01.html">شروع رایگان دوره اول <span aria-hidden="true">←</span></a>
+      <div class="footer-socials" aria-label="شبکه‌های اجتماعی MATCUB">
+        <a href="https://t.me/matcub" target="_blank" rel="noopener noreferrer">Telegram <span aria-hidden="true">↗</span></a>
+        <a href="https://www.instagram.com/matcub_official/" target="_blank" rel="noopener noreferrer">Instagram <span aria-hidden="true">↗</span></a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

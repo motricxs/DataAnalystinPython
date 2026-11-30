@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head><style data-atlas-ui-policy="v3">
+[data-testid="accounts-profile-button"],
+[data-testid="profile-menu-button"],
+.accounts-profile-button,
+[aria-label="Open profile menu"],
+[data-testid*="history-item"][data-testid*="options"],
+[aria-label="Open conversation options"],
+[data-testid="conversation-options-button"],
+[data-sidebar-item="true"] .trailing button.__menu-item-trailing-btn,
+[data-sidebar-item="true"] .trailing-pair button.__menu-item-trailing-btn,
+[data-sidebar-item="true"] .trailing [data-trailing-button],
+[data-sidebar-item="true"] .trailing-pair [data-trailing-button],
+.trailing.highlight button.__menu-item-trailing-btn,
+.trailing.highlight [data-trailing-button],
+button[aria-label="Show project details"],
+button[aria-label*="project details" i],
+[data-testid*="delete" i],
+[aria-label*="delete" i],
+[role="menuitem"][data-testid*="delete" i],
+a[href*="/settings"],
+[data-testid="settings-button"],
+[data-atlas-ui-restricted="true"] {
+	display: none !important;
+	visibility: hidden !important;
+	pointer-events: none !important;
+}
+button.__menu-item-trailing-btn[aria-label="New project"],
+button.__menu-item-trailing-btn[aria-label="Organize chats"],
+button[data-trailing-button][aria-label="New project"],
+button[data-trailing-button][aria-label="Organize chats"] {
+	display: inline-flex !important;
+	visibility: visible !important;
+	pointer-events: auto !important;
+}
+#atlas-logout-container {
+	position: fixed;
+	bottom: var(--atlas-sidebar-bottom, 0);
+	left: var(--atlas-sidebar-left, 0);
+	width: var(--atlas-sidebar-width, 0);
+	z-index: 2147483647;
+	padding: 8px 10px max(12px, env(safe-area-inset-bottom));
+	box-sizing: border-box;
+	pointer-events: none;
+}
+#atlas-logout-container[data-visible="false"] { display: none !important; }
+#atlas-logout-button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: 100%;
+	padding: 10px 14px;
+	border: 0;
+	border-radius: 12px;
+	background: linear-gradient(135deg, #fff, #f8f8f8);
+	color: #141313;
+	box-shadow: 0 4px 15px rgb(0 0 0 / 30%);
+	cursor: pointer;
+	font: 600 14px ui-sans-serif, system-ui, sans-serif;
+	pointer-events: auto;
+}
+#atlas-logout-button:hover { transform: translateY(-2px); }
+#atlas-logout-button svg { width: 18px; height: 18px; }
+</style><script data-atlas-ui-policy-runtime="v3">(()=>{if(window.__atlasUiPolicyV3)return;window.__atlasUiPolicyV3=true;const allowed=new Set(["new project","organize chats"]),selector='[role="menuitem"],[role="button"],button',restrict=root=>{const nodes=[];if(root&&root.nodeType===Node.ELEMENT_NODE&&root.matches&&root.matches(selector))nodes.push(root);if(root&&root.querySelectorAll)root.querySelectorAll(selector).forEach(node=>nodes.push(node));nodes.forEach(node=>{if(node.closest("#atlas-logout-container"))return;const label=(node.getAttribute("aria-label")||"").trim().toLowerCase();if(allowed.has(label))return;const text=(node.textContent||"").replace(/\s+/g," ").trim().toLowerCase();if(/\b(delete|remove)\b/.test(text)||text.includes("حذف"))node.dataset.atlasUiRestricted="true"})},sidebar=()=>{const selectors=['[data-testid="sidebar"]','[data-testid="left-sidebar"]','[data-testid="conversation-sidebar"]','[data-sidebar]','aside','nav[aria-label*="chat" i]','nav[aria-label*="navigation" i]'],mobile=matchMedia("(max-width: 768px)").matches,candidates=[];selectors.forEach((value,index)=>{try{document.querySelectorAll(value).forEach(element=>{if(!(element instanceof HTMLElement)||candidates.some(item=>item.element===element))return;const rect=element.getBoundingClientRect(),style=getComputedStyle(element),visible=rect.width>=48&&rect.width<=Math.min(440,innerWidth)&&rect.height>120&&rect.right>0&&rect.left<innerWidth&&rect.bottom>0&&rect.top<innerHeight&&style.display!=="none"&&style.visibility!=="hidden"&&parseFloat(style.opacity||"1")>0;if(!visible||(mobile&&rect.width<180))return;candidates.push({element,rect,score:(selectors.length-index)*100000-Math.max(0,rect.left)*100+Math.min(rect.height,innerHeight)+Math.min(rect.width,400)})})}catch{}});candidates.sort((a,b)=>b.score-a.score);return candidates[0]||null},ensureLogout=()=>{if(!document.body)return;let container=document.getElementById("atlas-logout-container");if(!container){container=document.createElement("div");container.id="atlas-logout-container";container.innerHTML='<button id="atlas-logout-button" type="button" aria-label="خروج از سامانه"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg><span>خروج</span></button>';container.querySelector("button").addEventListener("click",()=>{if(confirm("آیا مطمئن هستید که می‌خواهید خارج شوید؟"))location.assign("/logout")});document.body.appendChild(container)}if(container.parentElement!==document.body)document.body.appendChild(container);const host=sidebar();if(!host){container.dataset.visible="false";return}container.dataset.visible="true";container.style.setProperty("--atlas-sidebar-left",host.rect.left+"px");container.style.setProperty("--atlas-sidebar-width",Math.max(48,Math.min(host.rect.width,innerWidth))+"px");container.style.setProperty("--atlas-sidebar-bottom",Math.max(0,innerHeight-host.rect.bottom)+"px")},start=()=>{if(!document.body)return;restrict(document.body);ensureLogout();let queued=false;const pending=new Set,schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{pending.forEach(restrict);pending.clear();ensureLogout();queued=false})};new MutationObserver(records=>{let changed=false;records.forEach(record=>{if(record.target instanceof Element&&record.target.closest("#atlas-logout-container"))return;changed=true;record.addedNodes.forEach(node=>{if(node.nodeType===Node.ELEMENT_NODE)pending.add(node)})});if(changed)schedule()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style","hidden","aria-expanded","aria-hidden","data-state"]});addEventListener("resize",schedule,{passive:true});document.addEventListener("transitionend",schedule,true)};document.readyState==="loading"?document.addEventListener("DOMContentLoaded",start,{once:true}):start()})();</script><script data-atlas-runtime="v3">(()=>{const h=new Set(["chatgpt.com","chat.openai.com"]),r=u=>{try{const s=typeof u==="string"?u:u instanceof URL?u.href:null;if(!s)return u;const x=new URL(s,location.href);if(!h.has(x.hostname))return u;x.protocol=x.protocol==="wss:"||x.protocol==="ws:"?(location.protocol==="https:"?"wss:":"ws:"):location.protocol;x.host=location.host;return x.href}catch{return u}};if(window.fetch){const f=window.fetch;window.fetch=new Proxy(f,{apply(t,a,g){const i=g[0];if(i instanceof Request){const n=r(i.url);if(n!==i.url)g[0]=new Request(n,i)}else g[0]=r(i);return Reflect.apply(t,a,g)}})}if(window.XMLHttpRequest){const o=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u,...a){return o.call(this,m,r(u),...a)}}if(window.WebSocket){const W=window.WebSocket;window.WebSocket=new Proxy(W,{construct(t,a,n){a[0]=r(a[0]);return Reflect.construct(t,a,n)}})}if(window.EventSource){const E=window.EventSource;window.EventSource=new Proxy(E,{construct(t,a,n){a[0]=r(a[0]);return Reflect.construct(t,a,n)}})}if(navigator.sendBeacon){const b=navigator.sendBeacon.bind(navigator);navigator.sendBeacon=new Proxy(b,{apply(t,a,g){g[0]=r(g[0]);return Reflect.apply(t,a,g)}})}})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="درسنامه جلسه چهارم پایتون برای علم داده؛ آشنایی با آرایه‌های NumPy، آرایه‌های دوبعدی، انتخاب داده و آمار توصیفی.">
+  <title>Lesson 04 | آشنایی با NumPy و آرایه‌ها در پایتون</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="quiz-engine.js" defer></script>
+  <script src="syntax-highlighter.js" defer></script>
+</head>
+<body>
+  <div class="reading-progress" aria-hidden="true"><span></span></div>
+  <main class="container">
+
+    <nav class="profile-socials" aria-label="شبکه‌های اجتماعی">
+      <a class="profile-socials__link profile-socials__link--telegram" href="https://t.me/matcub" target="_blank" rel="noopener noreferrer">
+        <span class="profile-socials__icon" aria-hidden="true">➤</span><span>Telegram</span>
+      </a>
+      <a class="profile-socials__link profile-socials__link--instagram" href="https://www.instagram.com/matcub_official/" target="_blank" rel="noopener noreferrer">
+        <span class="profile-socials__icon" aria-hidden="true">◎</span><span>Instagram</span>
+      </a>
+      <a class="profile-socials__link profile-socials__link--linkedin" href="https://www.linkedin.com/in/mohammadfallah1373/" target="_blank" rel="noopener noreferrer">
+        <span class="profile-socials__icon profile-socials__icon--linkedin" aria-hidden="true">in</span><span>LinkedIn</span>
+      </a>
+    </nav>
+
+    <header class="topbar">
+      <a class="topbar__brand" href="#top">MATCUB / <bdi dir="ltr" class="en">Lesson 04</bdi></a>
+      <nav class="topbar__links" aria-label="ناوبری سریع">
+        <a href="#numpy"><bdi dir="ltr" class="en">NumPy</bdi></a><a href="#one-dimensional">آرایه یک‌بعدی</a>
+        <a href="#subsetting">انتخاب داده</a><a href="#two-dimensional">آرایه دوبعدی</a>
+        <a href="#statistics">آمار</a><a href="#quiz">آزمون</a>
+      </nav>
+    </header>
+
+    <header class="hero" id="top">
+      <div class="hero-content">
+        <div class="hero-label">🔢 محاسبه سریع و کارآمد روی مجموعه داده‌ها</div>
+        <h1>جلسه ۴: آشنایی با <span><bdi dir="ltr" class="en">NumPy</bdi></span></h1>
+        <p class="hero-subtitle">
+          در این جلسه یاد می‌گیرید چگونه فهرست‌های معمولی پایتون را به آرایه‌های عددی تبدیل کنید،
+          محاسبات را به‌صورت عنصر‌به‌عنصر انجام دهید، داده‌ها را از آرایه‌های یک‌بعدی و دوبعدی
+          انتخاب کنید و با آمار توصیفی شناخت اولیه‌ای از داده‌ها به دست آورید.
+        </p>
+        <div class="hero-badge">از فهرست‌های پایتون تا محاسبات آرایه‌ای</div>
+      </div>
+    </header>
+
+    <div class="lesson-meta" aria-label="اطلاعات درس">
+      <span class="lesson-meta__item">📘 <strong>جلسه ۴</strong></span>
+      <span class="lesson-meta__item">⏱️ <strong>مقدماتی</strong></span>
+      <span class="lesson-meta__item">🎯 <strong>تحلیل داده با آرایه‌ها</strong></span>
+    </div>
+
+    <div class="badges" aria-label="برچسب‌های موضوعی">
+      <span class="badge gold"><bdi dir="ltr" class="en">NumPy</bdi></span><span class="badge green"><bdi dir="ltr" class="en">ndarray</bdi></span>
+      <span class="badge blue"><bdi dir="ltr" class="en">Array Operations</bdi></span><span class="badge purple"><bdi dir="ltr" class="en">Indexing</bdi></span>
+      <span class="badge orange"><bdi dir="ltr" class="en">2D Arrays</bdi></span><span class="badge red"><bdi dir="ltr" class="en">Statistics</bdi></span>
+    </div>
+
+    <nav class="toc" aria-label="فهرست مطالب">
+      <h2>فهرست مطالب</h2>
+      <ol>
+        <li><a href="#numpy">چرا به <bdi dir="ltr" class="en">NumPy</bdi> نیاز داریم؟</a></li>
+        <li><a href="#one-dimensional">ساخت آرایه یک‌بعدی و محاسبات عنصر‌به‌عنصر</a></li>
+        <li><a href="#dtype">نوع داده در آرایه‌های <bdi dir="ltr" class="en">NumPy</bdi></a></li>
+        <li><a href="#subsetting">انتخاب و فیلتر کردن داده‌ها</a></li>
+        <li><a href="#two-dimensional">آرایه‌های دوبعدی و ویژگی <bdi dir="ltr" class="en">shape</bdi></a></li>
+        <li><a href="#two-dimensional-indexing">اندیس‌گذاری و برش در آرایه دوبعدی</a></li>
+        <li><a href="#arithmetic">محاسبات روی آرایه‌های دوبعدی</a></li>
+        <li><a href="#statistics">آمار توصیفی با <bdi dir="ltr" class="en">NumPy</bdi></a></li>
+        <li><a href="#summary">جمع‌بندی</a></li>
+        <li><a href="#quiz">آزمون تعاملی پایان جلسه</a></li>
+      </ol>
+    </nav>
+
+    <section class="learning-intro" id="learning">
+      <span class="learning-intro__eyebrow">🎯 اهداف یادگیری</span>
+      <h2>در پایان این جلسه چه مهارت‌هایی خواهید داشت؟</h2>
+      <p>
+        فهرست‌های پایتون برای نگهداری داده‌ها مناسب‌اند؛ اما هنگام تحلیل مجموعه‌های عددی،
+        به ابزاری نیاز داریم که محاسبات را سریع و منظم روی تمام مقادیر انجام دهد.
+      </p>
+      <ul class="learning-objectives">
+        <li>درک تفاوت فهرست معمولی پایتون و آرایه <bdi dir="ltr" class="en">NumPy</bdi></li>
+        <li>ساخت آرایه یک‌بعدی با تابع <bdi dir="ltr" class="en">np.array()</bdi></li>
+        <li>انجام محاسبات عنصر‌به‌عنصر روی آرایه‌ها</li>
+        <li>شناخت نوع داده و تبدیل خودکار نوع عناصر</li>
+        <li>انتخاب عناصر و فیلتر کردن داده‌ها با ماسک بولی</li>
+        <li>ساخت آرایه دوبعدی و خواندن ابعاد آن با ویژگی <bdi dir="ltr" class="en">shape</bdi></li>
+        <li>اندیس‌گذاری سطری و ستونی و انجام محاسبات دوبعدی</li>
+        <li>محاسبه میانگین، میانه، انحراف معیار و همبستگی</li>
+      </ul>
+    </section>
+
+    <section class="section blue" id="numpy">
+      <h2 class="section-title">۱. چرا به <bdi dir="ltr" class="en">NumPy</bdi> نیاز داریم؟</h2>
+      <h3>فهرست‌های پایتون چه محدودیتی دارند؟</h3>
+      <p>
+        فهرست‌های پایتون (<bdi dir="ltr" class="en">Lists</bdi>) ساختارهای قدرتمندی هستند:
+        می‌توانند انواع مختلف داده را نگهداری کنند، عناصرشان تغییر کنند و به آن‌ها مقدار
+        جدید اضافه یا از آن‌ها مقدار حذف کرد. با این حال، در تحلیل داده معمولاً لازم است
+        یک عملیات ریاضی را روی تمام اعضای یک مجموعه به‌صورت هم‌زمان انجام دهیم.
+      </p>
+      <p>
+        فرض کنید قد و وزن اعضای یک خانواده را در دو فهرست جداگانه ذخیره کرده‌ایم.
+        هدف، محاسبه شاخص توده بدنی یا <bdi dir="ltr" class="en">BMI</bdi> برای هر فرد است.
+        فرمول محاسبه این شاخص چنین است:
+      </p>
+
+      <div class="definition">
+        <span class="definition__term">فرمول شاخص توده بدنی</span>
+        <p>شاخص توده بدنی از تقسیم وزن بر مجذور قد به دست می‌آید؛ وزن بر حسب کیلوگرم و قد بر حسب متر است.</p>
+        <div class="code-block" data-lang="python">
+          <div class="code-block__header"><span class="code-block__lang"></span></div>
+          <pre><code class="language-python">bmi = weight / height ** 2</code></pre>
+        </div>
+      </div>
+
+      <p>
+        اگر <bdi dir="ltr" class="en">height</bdi> و <bdi dir="ltr" class="en">weight</bdi>
+        فهرست‌های معمولی باشند، دستور بالا محاسبه موردنظر را برای تک‌تک اعضا انجام نمی‌دهد
+        و با خطا روبه‌رو می‌شود. برای حل مسئله با فهرست‌ها باید عناصر را جداگانه پیمایش کنیم؛
+        روشی که برای مجموعه‌داده‌های بزرگ، طولانی و خسته‌کننده خواهد بود.
+      </p>
+      <div class="box warning">
+        <p>
+          فهرست معمولی پایتون برای نگهداری مجموعه‌ای از داده‌ها مناسب است؛ اما عملگرهایی
+          مانند تقسیم و توان، به‌صورت خودکار و عنصر‌به‌عنصر روی دو فهرست اعمال نمی‌شوند.
+        </p>
+      </div>
+
+      <h3>راه‌حل: آرایه‌های <bdi dir="ltr" class="en">NumPy</bdi></h3>
+      <p>
+        <bdi dir="ltr" class="en">NumPy</bdi> مخفف <bdi dir="ltr" class="en">Numerical Python</bdi>
+        است؛ بسته‌ای برای محاسبات عددی که ساختار مهمی به نام آرایه چندبعدی را در اختیار ما
+        قرار می‌دهد. این آرایه از نظر نگهداری مجموعه‌ای از مقادیر به فهرست شباهت دارد،
+        اما امکان انجام محاسبات ریاضی روی تمام عناصر را به‌شکل مستقیم و کارآمد فراهم می‌کند.
+      </p>
+
+      <div class="path-flow" aria-label="مراحل استفاده از NumPy">
+        <div class="path-flow__step"><h3>داده اولیه</h3><p>مقادیر در فهرست‌های معمولی پایتون قرار دارند.</p></div>
+        <div class="path-flow__step"><h3>تبدیل به آرایه</h3><p>فهرست‌ها را به آرایه‌های <bdi dir="ltr" class="en">NumPy</bdi> تبدیل می‌کنیم.</p></div>
+        <div class="path-flow__step"><h3>محاسبه</h3><p>عملیات ریاضی روی عناصر متناظر انجام می‌شود.</p></div>
+        <div class="path-flow__step"><h3>تحلیل نتیجه</h3><p>خروجی آرایه‌ای را بررسی و تحلیل می‌کنیم.</p></div>
+      </div>
+
+      <p>اگر بسته هنوز نصب نشده است، دستور زیر را در ترمینال اجرا می‌کنیم:</p>
+      <div class="code-block" data-lang="bash">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-bash">pip install numpy</code></pre>
+      </div>
+      <p>پس از نصب، بسته را معمولاً با نام مستعار <bdi dir="ltr" class="en">np</bdi> وارد می‌کنیم:</p>
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">import numpy as np</code></pre>
+      </div>
+      <div class="box note">
+        <p>
+          نصب بسته فقط یک‌بار در هر محیط پایتون لازم است؛ اما در هر اسکریپت یا نشست جدیدی
+          که می‌خواهیم از قابلیت‌های آن استفاده کنیم، باید دستور وارد کردن بسته را اجرا کنیم.
+        </p>
+      </div>
+    </section>
+
+    <section class="section gold" id="one-dimensional">
+      <h2 class="section-title">۲. ساخت آرایه یک‌بعدی و محاسبات عنصر‌به‌عنصر</h2>
+      <h3>ساخت اولین آرایه <bdi dir="ltr" class="en">NumPy</bdi></h3>
+      <p>
+        برای تبدیل یک فهرست معمولی به آرایه <bdi dir="ltr" class="en">NumPy</bdi> از تابع <bdi dir="ltr" class="en">np.array()</bdi>
+        استفاده می‌کنیم. برای مثال، قد چند بازیکن بیسبال بر حسب سانتی‌متر در فهرستی به نام
+        <bdi dir="ltr" class="en">baseball</bdi> ذخیره شده است:
+      </p>
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">import numpy as np
+
+baseball = [180, 215, 210, 210, 188, 176, 209, 200]
+
+np_baseball = np.array(baseball)
+
+print(np_baseball)
+print(type(np_baseball))</code></pre>
+      </div>
+      <div class="box output">
+        <p>خروجی:</p>
+        <pre dir="ltr">[180 215 210 210 188 176 209 200]
+&lt;class 'numpy.ndarray'&gt;</pre>
+      </div>
+      <p>
+        نوع خروجی <bdi dir="ltr" class="en">numpy.ndarray</bdi> است.
+        عبارت <bdi dir="ltr" class="en">ndarray</bdi> به آرایه‌ای با تعداد ابعاد دلخواه
+        اشاره می‌کند. آرایه‌ای که از یک فهرست ساده ساخته‌ایم، یک‌بعدی است.
+      </p>
+
+      <h3>تبدیل واحدها روی تمام عناصر</h3>
+      <p>
+        داده‌های قد بازیکنان در نمونه بعدی بر حسب اینچ هستند. برای تبدیل اینچ به متر،
+        هر مقدار را در عدد <bdi dir="ltr" class="en">0.0254</bdi> ضرب می‌کنیم.
+        مزیت آرایه این است که نیازی به پیمایش تک‌تک عناصر نداریم.
+      </p>
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">sample_height_in = [74, 74, 72, 72, 73, 69, 69, 71]
+
+np_sample_height_in = np.array(sample_height_in)
+np_height_m = np_sample_height_in * 0.0254
+
+print(np_sample_height_in)
+print(np_height_m)</code></pre>
+      </div>
+      <p>
+        با ضرب آرایه در یک عدد، تمام عناصر آن در همان عدد ضرب می‌شوند.
+        بنابراین <bdi dir="ltr" class="en">np_height_m</bdi> آرایه‌ای تازه است که
+        قد بازیکنان را بر حسب متر نگهداری می‌کند.
+      </p>
+      <div class="box important">
+        <p>
+          این ویژگی را محاسبات برداری یا <bdi dir="ltr" class="en">Vectorized Operations</bdi>
+          می‌نامند: یک دستور ریاضی روی تمام عناصر آرایه اعمال می‌شود، بدون آنکه لازم باشد
+          حلقه‌ای برای پردازش تک‌تک مقادیر بنویسیم.
+        </p>
+      </div>
+
+      <h3>محاسبه <bdi dir="ltr" class="en">BMI</bdi> برای همه اعضا</h3>
+      <p>
+        حالا می‌توانیم قد و وزن را به آرایه تبدیل کنیم و فرمول شاخص توده بدنی را مستقیماً
+        روی دو آرایه اجرا کنیم:
+      </p>
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">height = [1.73, 1.68, 1.71, 1.89, 1.79]
+weight = [65.4, 59.2, 63.6, 88.4, 68.7]
+
+np_height = np.array(height)
+np_weight = np.array(weight)
+
+bmi = np_weight / np_height ** 2
+
+print(bmi)</code></pre>
+      </div>
+      <p>
+        پایتون در این محاسبه، عنصر اول وزن را بر مجذور عنصر اول قد تقسیم می‌کند؛ سپس همین
+        عملیات را برای عنصر دوم و به همین ترتیب برای تمام اعضا انجام می‌دهد.
+        در نتیجه، یک آرایه از مقادیر شاخص توده بدنی به دست می‌آید.
+      </p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>عملیات</th><th>رفتار روی آرایه</th></tr></thead>
+          <tbody>
+            <tr><td><bdi dir="ltr" class="en">np_array + 2</bdi></td><td>عدد ۲ به تمام عناصر اضافه می‌شود.</td></tr>
+            <tr><td><bdi dir="ltr" class="en">np_array * 2</bdi></td><td>تمام عناصر در عدد ۲ ضرب می‌شوند.</td></tr>
+            <tr><td><bdi dir="ltr" class="en">np_array ** 2</bdi></td><td>تمام عناصر به توان ۲ می‌رسند.</td></tr>
+            <tr><td><bdi dir="ltr" class="en">array_a / array_b</bdi></td><td>هر عنصر از آرایه اول بر عنصر متناظر در آرایه دوم تقسیم می‌شود.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section green" id="dtype">
+      <h2 class="section-title">۳. نوع داده در آرایه‌های <bdi dir="ltr" class="en">NumPy</bdi></h2>
+      <h3>هر آرایه یک نوع داده اصلی دارد</h3>
+      <p>
+        برخلاف فهرست‌های معمولی پایتون که می‌توانند مقادیر با انواع متفاوت را کنار هم نگهداری
+        کنند، آرایه <bdi dir="ltr" class="en">NumPy</bdi> عناصر خود را از یک نوع داده مشترک نگهداری می‌کند.
+        این ویژگی باعث می‌شود عملیات عددی روی آرایه‌ها کارآمدتر انجام شود.
+      </p>
+      <p>
+        اگر هنگام ساخت آرایه، مقادیر متفاوتی ارائه کنیم، <bdi dir="ltr" class="en">NumPy</bdi> تلاش می‌کند نوعی مشترک انتخاب
+        کند تا همه عناصر در آن قابل نمایش باشند. برای مثال، ترکیب مقدار منطقی و عدد صحیح
+        می‌تواند به آرایه‌ای از اعداد صحیح تبدیل شود:
+      </p>
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">mixed = np.array([True, 1, 2])
+
+print(mixed)
+print(mixed.dtype)</code></pre>
+      </div>
+      <div class="box output">
+        <p>خروجی:</p>
+        <pre dir="ltr">[1 1 2]
+int64</pre>
+      </div>
+      <p>
+        در این نمونه، مقدار <bdi dir="ltr" class="en">True</bdi> در ترکیب با اعداد صحیح
+        به مقدار عددی ۱ تبدیل شده است. اگر عدد اعشاری نیز در آرایه وجود داشته باشد،
+        نوع مشترک می‌تواند اعشاری شود. اگر رشته‌ای با مقادیر عددی ترکیب شود، <bdi dir="ltr" class="en">NumPy</bdi> ممکن است
+        همه عناصر را به رشته تبدیل کند.
+      </p>
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">mixed_text = np.array([True, 1.5, "data"])
+
+print(mixed_text)
+print(mixed_text.dtype)</code></pre>
+      </div>
+      <div class="box warning">
+        <p>
+          تبدیل خودکار نوع داده همیشه به معنای مناسب بودن داده برای محاسبه نیست.
+          اگر آرایه‌ای که قرار است عملیات عددی روی آن انجام شود ناخواسته به رشته تبدیل شود،
+          ابتدا باید نوع داده‌ها را بررسی و در صورت نیاز اصلاح کنید.
+        </p>
+      </div>
+
+      <h3>عملگر جمع در فهرست و آرایه یکسان نیست</h3>
+      <p>
+        یکی از تفاوت‌های مهم فهرست و آرایه، رفتار عملگر جمع است.
+        جمع دو فهرست معمولی، محتوای آن‌ها را به هم متصل می‌کند؛ اما جمع دو آرایه <bdi dir="ltr" class="en">NumPy</bdi>،
+        عناصر متناظر را با هم جمع می‌کند.
+      </p>
+      <div class="info-grid">
+        <article class="info-card">
+          <h4>فهرست پایتون</h4>
+          <div class="code-block" data-lang="python">
+            <div class="code-block__header"><span class="code-block__lang"></span></div>
+            <pre><code class="language-python">python_list = [1, 2, 3]
+
+print(python_list + python_list)</code></pre>
+          </div>
+          <p>نتیجه، یک فهرست شش‌عضوی از اتصال دو فهرست است.</p>
+        </article>
+        <article class="info-card">
+          <h4>آرایه <bdi dir="ltr" class="en">NumPy</bdi></h4>
+          <div class="code-block" data-lang="python">
+            <div class="code-block__header"><span class="code-block__lang"></span></div>
+            <pre><code class="language-python">np_array = np.array([1, 2, 3])
+
+print(np_array + np_array)</code></pre>
+          </div>
+          <p>نتیجه، جمع عنصر اول با اول، دوم با دوم و سوم با سوم است.</p>
+        </article>
+      </div>
+      <div class="box note">
+        <p>
+          هنگام کار با داده‌ها، همیشه نوع شیئی را که در اختیار دارید بررسی کنید.
+          یک عملگر یکسان ممکن است برای فهرست و آرایه <bdi dir="ltr" class="en">NumPy</bdi> نتایج کاملاً متفاوتی تولید کند.
+        </p>
+      </div>
+    </section>
+
+    <section class="section purple" id="subsetting">
+      <h2 class="section-title">۴. انتخاب و فیلتر کردن داده‌ها</h2>
+      <h3>انتخاب عنصر با اندیس</h3>
+      <p>
+        برای دسترسی به یک عنصر مشخص از آرایه، مانند فهرست‌های پایتون از کروشه و اندیس استفاده
+        می‌کنیم. اندیس‌گذاری از صفر آغاز می‌شود؛ بنابراین عنصر دوم در اندیس ۱ قرار دارد.
+      </p>
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">bmi = np.array([21.8, 22.4, 24.7, 19.9, 25.1])
+
+print(bmi[1])</code></pre>
+      </div>
+      <div class="box output"><p>خروجی:</p><pre dir="ltr">22.4</pre></div>
+
+      <h3>انتخاب بازه‌ای از عناصر با برش</h3>
+      <p>
+        برای انتخاب چند عنصر پشت سر هم از برش (<bdi dir="ltr" class="en">Slicing</bdi>) استفاده
+        می‌کنیم. شکل کلی آن <bdi dir="ltr" class="en">[start:stop]</bdi> است.
+        اندیس شروع در بازه قرار می‌گیرد، اما اندیس پایان در آن گنجانده نمی‌شود.
+      </p>
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">sample_heights = np.array([70, 71, 72, 73, 74, 75, 76])
+
+print(sample_heights[1:4])</code></pre>
+      </div>
+      <div class="box output"><p>خروجی:</p><pre dir="ltr">[71 72 73]</pre></div>
+      <p>
+        در تمرین مربوط به داده‌های بازیکنان، فهرست <bdi dir="ltr" class="en">height_in</bdi>
+        از قبل در اختیار است و بیش از هزار مقدار دارد. اگر بخواهیم عناصر اندیس ۱۰۰ تا ۱۱۰ را، با احتساب هر دو سر بازه،
+        انتخاب کنیم، باید اندیس پایان را ۱۱۱ قرار دهیم:
+      </p>
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">np_height_in = np.array(height_in)
+
+print(np_height_in[100:111])</code></pre>
+      </div>
+
+      <h3>فیلتر کردن با آرایه بولی</h3>
+      <p>
+        یکی از قابلیت‌های مهم <bdi dir="ltr" class="en">NumPy</bdi> انتخاب داده بر اساس یک شرط است.
+        وقتی یک مقایسه مانند بزرگ‌تر بودن از عدد ۲۳ را روی آرایه انجام می‌دهیم،
+        نتیجه یک آرایه بولی شامل مقادیر <bdi dir="ltr" class="en">True</bdi> و
+        <bdi dir="ltr" class="en">False</bdi> خواهد بود.
+      </p>
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">bmi = np.array([21.8, 22.4, 24.7, 19.9, 25.1])
+
+bmi_over_23 = bmi > 23
+
+print(bmi_over_23)</code></pre>
+      </div>
+      <div class="box output"><p>خروجی:</p><pre dir="ltr">[False False True False True]</pre></div>
+      <p>
+        حالا می‌توانیم همین آرایه بولی را داخل کروشه قرار دهیم تا فقط مقادیری انتخاب شوند
+        که شرط را برقرار کرده‌اند:
+      </p>
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">print(bmi[bmi > 23])</code></pre>
+      </div>
+      <div class="box output"><p>خروجی:</p><pre dir="ltr">[24.7 25.1]</pre></div>
+
+      <div class="definition">
+        <span class="definition__term">ماسک بولی (<bdi dir="ltr" class="en">Boolean Mask</bdi>)</span>
+        <p>
+          آرایه‌ای از مقادیر درست و نادرست است که برای انتخاب عناصر متناظر به کار می‌رود.
+          مقدار <bdi dir="ltr" class="en">True</bdi> یعنی عنصر انتخاب شود و مقدار
+          <bdi dir="ltr" class="en">False</bdi> یعنی عنصر از نتیجه کنار گذاشته شود.
+        </p>
+      </div>
+      <p>
+        فیلتر کردن با شرط، یکی از روش‌های پرکاربرد برای پیدا کردن الگوها و بررسی بخش خاصی
+        از یک مجموعه داده است.
+      </p>
+    </section>
+
+    <section class="section orange" id="two-dimensional">
+      <h2 class="section-title">۵. آرایه‌های دوبعدی و ویژگی <bdi dir="ltr" class="en">shape</bdi></h2>
+      <h3>آرایه چندبعدی چیست؟</h3>
+      <p>
+        آرایه <bdi dir="ltr" class="en">NumPy</bdi> فقط به یک بُعد محدود نیست. می‌توانیم آرایه‌هایی دوبعدی، سه‌بعدی و حتی
+        با ابعاد بیشتر بسازیم. آرایه دوبعدی را می‌توان مانند یک جدول دارای سطر و ستون در نظر گرفت.
+      </p>
+      <p>
+        برای ساخت آرایه دوبعدی، یک فهرست از فهرست‌ها را به
+        <bdi dir="ltr" class="en">np.array()</bdi> می‌دهیم. هر فهرست داخلی، یک سطر از آرایه
+        دوبعدی را تشکیل می‌دهد.
+      </p>
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">np_2d = np.array([
+    [1.73, 1.68, 1.71, 1.89, 1.79],
+    [65.4, 59.2, 63.6, 88.4, 68.7]
+])
+
+print(np_2d)
+print(np_2d.shape)</code></pre>
+      </div>
+      <div class="box output">
+        <p>خروجی:</p>
+        <pre dir="ltr">[[ 1.73  1.68  1.71  1.89  1.79]
+ [65.4  59.2  63.6  88.4  68.7]]
+(2, 5)</pre>
+      </div>
+      <p>
+        در این نمونه، سطر اول قد و سطر دوم وزن پنج نفر را نگهداری می‌کند.
+        بنابراین آرایه دارای ۲ سطر و ۵ ستون است.
+      </p>
+
+      <h3>ویژگی <bdi dir="ltr" class="en">shape</bdi> چه اطلاعاتی می‌دهد؟</h3>
+      <p>
+        ویژگی <bdi dir="ltr" class="en">shape</bdi> ابعاد آرایه را به شکل یک چندتایی
+        (<bdi dir="ltr" class="en">Tuple</bdi>) برمی‌گرداند.
+        در آرایه دوبعدی، مقدار اول تعداد سطرها و مقدار دوم تعداد ستون‌هاست.
+      </p>
+      <div class="box important">
+        <p>
+          <bdi dir="ltr" class="en">shape</bdi> یک ویژگی یا
+          <bdi dir="ltr" class="en">Attribute</bdi> است، نه متد؛ بنابراین پس از آن
+          پرانتز قرار نمی‌دهیم. آن را به شکل
+          <bdi dir="ltr" class="en">np_2d.shape</bdi> می‌نویسیم، نه
+          <bdi dir="ltr" class="en">np_2d.shape()</bdi>.
+        </p>
+      </div>
+
+      <h3>نمونه آرایه دوبعدی با اطلاعات بازیکنان</h3>
+      <p>
+        اگر اطلاعات هر بازیکن را در یک سطر و قد و وزن او را در دو ستون قرار دهیم،
+        ساختار داده به شکل دیگری خواهد بود:
+      </p>
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">baseball = [
+    [180, 78.4],
+    [215, 102.7],
+    [210, 98.5],
+    [188, 75.2]
+]
+
+np_baseball = np.array(baseball)
+
+print(type(np_baseball))
+print(np_baseball.shape)</code></pre>
+      </div>
+      <div class="box output">
+        <p>خروجی:</p>
+        <pre dir="ltr">&lt;class 'numpy.ndarray'&gt;
+(4, 2)</pre>
+      </div>
+      <p>
+        این بار هر سطر مربوط به یک بازیکن است و دو ستون به‌ترتیب قد و وزن را نشان می‌دهند.
+        پس آرایه ۴ سطر و ۲ ستون دارد. شکل آرایه به نحوه سازمان‌دهی داده‌ها بستگی دارد.
+      </p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>ساختار آرایه</th><th>تعداد سطر</th><th>تعداد ستون</th><th>مفهوم</th></tr></thead>
+          <tbody>
+            <tr><td><bdi dir="ltr" class="en">(2, 5)</bdi></td><td>۲</td><td>۵</td><td>دو ویژگی برای پنج نفر، با قرارگیری هر ویژگی در یک سطر</td></tr>
+            <tr><td><bdi dir="ltr" class="en">(4, 2)</bdi></td><td>۴</td><td>۲</td><td>چهار بازیکن و دو ویژگی برای هر بازیکن</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section red" id="two-dimensional-indexing">
+      <h2 class="section-title">۶. اندیس‌گذاری و برش در آرایه دوبعدی</h2>
+      <h3>انتخاب سطر و سپس ستون</h3>
+      <p>
+        برای انتخاب یک مقدار از آرایه دوبعدی باید هم سطر و هم ستون آن را مشخص کنیم.
+        می‌توان ابتدا سطر را انتخاب کرد و سپس از میان عناصر همان سطر، ستون موردنظر را برداشت:
+      </p>
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">print(np_2d[0][2])</code></pre>
+      </div>
+      <p>
+        در این دستور، ابتدا سطر اول با اندیس صفر انتخاب می‌شود و سپس عنصر سوم آن سطر
+        با اندیس ۲ به دست می‌آید.
+      </p>
+
+      <h3>روش کوتاه‌تر: یک جفت کروشه و ویرگول</h3>
+      <p>
+        روش متداول‌تر این است که اندیس سطر و ستون را در یک جفت کروشه و با ویرگول از هم جدا کنیم.
+        مقدار قبل از ویرگول، سطر و مقدار بعد از آن، ستون را مشخص می‌کند.
+      </p>
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">print(np_2d[0, 2])</code></pre>
+      </div>
+      <p>این دستور همان مقداری را برمی‌گرداند که روش قبلی به دست می‌داد.</p>
+
+      <h3>انتخاب چند سطر و چند ستون</h3>
+      <p>
+        برای انتخاب محدوده‌ای از یک آرایه دوبعدی، می‌توان از برش در هر دو بُعد استفاده کرد.
+        دو نقطه به معنی انتخاب یک بازه است و اندیس پایان در بازه قرار نمی‌گیرد.
+        برای مثال، کد زیر تمام سطرها و ستون‌های دوم و سوم را انتخاب می‌کند:
+      </p>
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">print(np_2d[:, 1:3])</code></pre>
+      </div>
+      <p>
+        علامت دو نقطه پیش از ویرگول یعنی همه سطرها؛ بازه
+        <bdi dir="ltr" class="en">1:3</bdi> پس از ویرگول یعنی ستون‌های دارای اندیس ۱ و ۲.
+        نتیجه یک آرایه دوبعدی با دو سطر و دو ستون است.
+      </p>
+
+      <h3>انتخاب یک سطر کامل</h3>
+      <p>
+        اگر بخواهیم وزن تمام اعضا را در آرایه‌ای که سطر دوم آن وزن‌هاست انتخاب کنیم،
+        اندیس سطر دوم را پیش از ویرگول و دو نقطه را پس از ویرگول قرار می‌دهیم:
+      </p>
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">print(np_2d[1, :])</code></pre>
+      </div>
+
+      <h3>کار با داده‌های بازیکنان بیسبال</h3>
+      <p>
+        فرض کنید آرایه <bdi dir="ltr" class="en">np_baseball</bdi> شامل اطلاعات بازیکنان
+        است و ستون اول قد و ستون دوم وزن را نگهداری می‌کند. برای انتخاب سطر پنجاهم،
+        ستون دوم یا قد بازیکن صدوبیست‌وچهارم، از اندیس‌های زیر استفاده می‌کنیم:
+      </p>
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">print(np_baseball[49, :])
+
+np_weight_lb = np_baseball[:, 1]
+
+print(np_baseball[123, 0])</code></pre>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>هدف</th><th>عبارت انتخاب</th><th>توضیح</th></tr></thead>
+          <tbody>
+            <tr><td>سطر پنجاهم</td><td><bdi dir="ltr" class="en">np_baseball[49, :]</bdi></td><td>اندیس ۴۹ و تمام ستون‌ها</td></tr>
+            <tr><td>تمام وزن‌ها</td><td><bdi dir="ltr" class="en">np_baseball[:, 1]</bdi></td><td>تمام سطرها و ستون دوم</td></tr>
+            <tr><td>قد بازیکن ۱۲۴</td><td><bdi dir="ltr" class="en">np_baseball[123, 0]</bdi></td><td>اندیس ۱۲۳ و ستون اول</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="box note">
+        <p>
+          شماره‌گذاری انسانی معمولاً از ۱ آغاز می‌شود؛ اما اندیس‌گذاری پایتون از صفر.
+          به همین دلیل، برای دسترسی به سطر پنجاهم باید از اندیس ۴۹ و برای بازیکن صدوبیست‌وچهارم
+          از اندیس ۱۲۳ استفاده کنیم.
+        </p>
+      </div>
+    </section>
+
+    <section class="section blue" id="arithmetic">
+      <h2 class="section-title">۷. محاسبات روی آرایه‌های دوبعدی</h2>
+      <h3>جمع دو آرایه هم‌اندازه</h3>
+      <p>
+        آرایه‌های دوبعدی <bdi dir="ltr" class="en">NumPy</bdi> نیز مانند آرایه‌های یک‌بعدی عملیات را عنصر‌به‌عنصر انجام می‌دهند.
+        اگر دو آرایه هم‌اندازه داشته باشیم، جمع آن‌ها به معنی جمع مقادیر متناظر در هر موقعیت است.
+      </p>
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">result = np_baseball + updated
+
+print(result)</code></pre>
+      </div>
+
+      <h3>تبدیل هم‌زمان چند ستون با یک آرایه</h3>
+      <p>
+        در تمرین بعدی، آرایه کامل‌تر بازیکنان سه ستون دارد: قد بر حسب اینچ، وزن بر حسب پوند و سن بر حسب سال.
+        برای تبدیل قد به متر و وزن به کیلوگرم، باید دو ستون اول را به‌ترتیب در ضرایب تبدیل
+        ضرب کنیم؛ ستون سن نیز باید بدون تغییر باقی بماند.
+      </p>
+      <p>ابتدا یک آرایه سه‌عضوی از ضرایب تبدیل می‌سازیم:</p>
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">conversion = np.array([0.0254, 0.453592, 1])
+
+metric_baseball = np_baseball * conversion
+
+print(metric_baseball)</code></pre>
+      </div>
+      <p>
+        آرایه <bdi dir="ltr" class="en">conversion</bdi> سه مقدار دارد و با تعداد ستون‌های
+        داده برابر است. <bdi dir="ltr" class="en">NumPy</bdi> این مقادیر را در امتداد سطرها به کار می‌برد:
+        مقدار اول برای ستون قد، مقدار دوم برای ستون وزن و مقدار سوم برای ستون سن.
+      </p>
+      <div class="definition">
+        <span class="definition__term">پخش‌سازی (<bdi dir="ltr" class="en">Broadcasting</bdi>)</span>
+        <p>
+          قابلیتی در <bdi dir="ltr" class="en">NumPy</bdi> است که اجازه می‌دهد آرایه‌هایی با شکل‌های سازگار در یک عملیات
+          ریاضی شرکت کنند. در این مثال، آرایه یک‌بعدی ضرایب با طول سه، در امتداد ستون‌های
+          آرایه دوبعدی اعمال می‌شود و هر ضریب به تمام سطرهای ستون متناظر می‌رسد.
+        </p>
+      </div>
+      <div class="box important">
+        <p>
+          ترتیب ضرایب تبدیل باید دقیقاً با ترتیب ستون‌های آرایه یکسان باشد.
+          اگر ستون اول قد، ستون دوم وزن و ستون سوم سن است، ضرایب نیز باید به همین ترتیب
+          نوشته شوند؛ در غیر این صورت نتیجه محاسبات اشتباه خواهد بود.
+        </p>
+      </div>
+    </section>
+
+    <section class="section gold" id="statistics">
+      <h2 class="section-title">۸. آمار توصیفی با <bdi dir="ltr" class="en">NumPy</bdi></h2>
+      <h3>چرا باید داده‌ها را خلاصه کنیم؟</h3>
+      <p>
+        در پروژه‌های واقعی ممکن است با هزاران یا میلیون‌ها مقدار روبه‌رو شوید.
+        بررسی تک‌تک اعداد به‌تنهایی تصویر روشنی از مجموعه داده نمی‌دهد.
+        آمار توصیفی کمک می‌کند ویژگی‌های کلی داده را در چند مقدار خلاصه کنیم و
+        پیش از تحلیل‌های پیچیده‌تر، شناخت اولیه‌ای از آن به دست آوریم.
+      </p>
+
+      <h3>میانگین و میانه</h3>
+      <div class="info-grid">
+        <article class="info-card">
+          <h4>میانگین (<bdi dir="ltr" class="en">Mean</bdi>)</h4>
+          <p>
+            مجموع مقادیر تقسیم بر تعداد آن‌هاست. میانگین از تمام داده‌ها تأثیر می‌گیرد
+            و در برابر مقادیر بسیار دور از بقیه حساس است.
+          </p>
+          <div class="code-block" data-lang="python">
+            <div class="code-block__header"><span class="code-block__lang"></span></div>
+            <pre><code class="language-python">np.mean(np_height_in)</code></pre>
+          </div>
+        </article>
+        <article class="info-card">
+          <h4>میانه (<bdi dir="ltr" class="en">Median</bdi>)</h4>
+          <p>
+            مقدار میانی داده‌ها پس از مرتب‌سازی است. در برابر داده‌های پرت معمولاً
+            مقاوم‌تر از میانگین عمل می‌کند.
+          </p>
+          <div class="code-block" data-lang="python">
+            <div class="code-block__header"><span class="code-block__lang"></span></div>
+            <pre><code class="language-python">np.median(np_height_in)</code></pre>
+          </div>
+        </article>
+      </div>
+
+      <h3>چرا میانه برای داده‌های پرت مناسب‌تر است؟</h3>
+      <p>
+        فرض کنید قد پنج نفر چنین باشد: ۱۷۰، ۱۷۲، ۱۷۴، ۱۷۵ و ۳۰۰ سانتی‌متر.
+        مقدار ۳۰۰ نسبت به بقیه بسیار دور است و میانگین را به سمت بالا می‌کشد؛
+        اما میانه همچنان مقدار میانی مجموعه، یعنی ۱۷۴، باقی می‌ماند.
+      </p>
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">sample_heights = np.array([170, 172, 174, 175, 300])
+
+print(np.mean(sample_heights))
+print(np.median(sample_heights))</code></pre>
+      </div>
+      <div class="box output">
+        <p>خروجی:</p>
+        <pre dir="ltr">198.2
+174.0</pre>
+      </div>
+      <div class="box note">
+        <p>
+          اگر در داده‌ها مقدارهای غیرعادی یا پرت وجود داشته باشد،
+          میانه معمولاً شاخص مناسبی برای نمایش مرکز داده‌هاست.
+          البته انتخاب شاخص مناسب باید با توجه به شکل توزیع و هدف تحلیل انجام شود.
+        </p>
+      </div>
+
+      <h3>محاسبه میانگین و میانه قد بازیکنان</h3>
+      <p>
+        فرض کنید ستون اول آرایه بازیکنان، قد آن‌ها را نگهداری می‌کند.
+        با انتخاب این ستون می‌توانیم میانگین و میانه را محاسبه کنیم:
+      </p>
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">np_height_in = np_baseball[:, 0]
+
+print(np.mean(np_height_in))
+print(np.median(np_height_in))</code></pre>
+      </div>
+
+      <h3>انحراف معیار</h3>
+      <p>
+        انحراف معیار (<bdi dir="ltr" class="en">Standard Deviation</bdi>) میزان پراکندگی
+        مقادیر را حول میانگین نشان می‌دهد. هرچه انحراف معیار بزرگ‌تر باشد، داده‌ها به‌طور
+        معمول پراکندگی بیشتری دارند.
+      </p>
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">stddev = np.std(np_baseball[:, 0])
+
+print(stddev)</code></pre>
+      </div>
+
+      <h3>ضریب همبستگی</h3>
+      <p>
+        گاهی می‌خواهیم بدانیم دو متغیر تا چه اندازه با یکدیگر رابطه خطی دارند؛
+        برای مثال، آیا بازیکنان بلندقدتر معمولاً وزن بیشتری نیز دارند؟
+        برای محاسبه ضریب همبستگی از تابع <bdi dir="ltr" class="en">np.corrcoef()</bdi>
+        استفاده می‌کنیم.
+      </p>
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">corr = np.corrcoef(
+    np_baseball[:, 0],
+    np_baseball[:, 1]
+)
+
+print(corr)</code></pre>
+      </div>
+      <p>
+        خروجی این تابع یک ماتریس همبستگی است. در ماتریس دوبعدی حاصل، مقدارهای روی قطر اصلی
+        برابر با ۱ هستند و دو مقدار خارج از قطر، ضریب همبستگی میان قد و وزن را نشان می‌دهند.
+        مقدار ضریب همبستگی بین منفی یک و مثبت یک قرار می‌گیرد:
+      </p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>مقدار ضریب</th><th>تفسیر کلی</th></tr></thead>
+          <tbody>
+            <tr><td><bdi dir="ltr" class="en">+1</bdi></td><td>رابطه خطی مثبت کامل</td></tr>
+            <tr><td><bdi dir="ltr" class="en">0</bdi></td><td>نبود رابطه خطی قابل‌تشخیص</td></tr>
+            <tr><td><bdi dir="ltr" class="en">-1</bdi></td><td>رابطه خطی منفی کامل</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="box warning">
+        <p>
+          همبستگی به‌تنهایی رابطه علت و معلولی را اثبات نمی‌کند.
+          همچنین ضریب نزدیک به صفر، فقط نبود رابطه خطی را نشان می‌دهد و لزوماً به معنی
+          نبود هر نوع رابطه میان دو متغیر نیست.
+        </p>
+      </div>
+
+      <h3>چند تابع کاربردی دیگر</h3>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>تابع</th><th>کاربرد</th></tr></thead>
+          <tbody>
+            <tr><td><bdi dir="ltr" class="en">np.sum()</bdi></td><td>محاسبه مجموع مقادیر آرایه</td></tr>
+            <tr><td><bdi dir="ltr" class="en">np.sort()</bdi></td><td>مرتب‌سازی مقادیر آرایه و برگرداندن نتیجه مرتب‌شده</td></tr>
+            <tr><td><bdi dir="ltr" class="en">np.mean()</bdi></td><td>محاسبه میانگین</td></tr>
+            <tr><td><bdi dir="ltr" class="en">np.median()</bdi></td><td>محاسبه میانه</td></tr>
+            <tr><td><bdi dir="ltr" class="en">np.std()</bdi></td><td>محاسبه انحراف معیار</td></tr>
+            <tr><td><bdi dir="ltr" class="en">np.corrcoef()</bdi></td><td>محاسبه ماتریس ضرایب همبستگی</td></tr>
+            <tr><td><bdi dir="ltr" class="en">np.column_stack()</bdi></td><td>قرار دادن چند آرایه یک‌بعدی در کنار هم به‌عنوان ستون‌های یک آرایه دوبعدی</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>ساخت مجموعه داده دوبعدی</h3>
+      <p>
+        در بعضی پروژه‌ها داده‌های چند متغیر ابتدا در آرایه‌های جداگانه تولید یا دریافت می‌شوند.
+        برای نمونه، پس از آماده‌سازی دو آرایه <bdi dir="ltr" class="en">city_heights</bdi>
+        و <bdi dir="ltr" class="en">city_weights</bdi> می‌توان آن‌ها را به‌عنوان ستون‌های
+        یک آرایه دوبعدی کنار هم قرار داد. برای این کار می‌توان از
+        <bdi dir="ltr" class="en">np.column_stack()</bdi> استفاده کرد.
+      </p>
+      <div class="code-block" data-lang="python">
+        <div class="code-block__header"><span class="code-block__lang"></span></div>
+        <pre><code class="language-python">np_city = np.column_stack((city_heights, city_weights))
+
+print(np_city.shape)</code></pre>
+      </div>
+      <p>
+        برای نمونه، اگر دو آرایه قد و وزن هرکدام شامل ۵۰۰۰ مقدار باشند،
+        نتیجه یک آرایه دوبعدی با ۵۰۰۰ سطر و ۲ ستون خواهد بود.
+      </p>
+    </section>
+
+    <section class="section green" id="summary">
+      <h2 class="section-title">۹. جمع‌بندی جلسه</h2>
+      <div class="info-grid cols-3">
+        <article class="info-card">
+          <h4>آرایه یک‌بعدی</h4>
+          <p>برای نگهداری یک مجموعه مرتب از مقادیر و انجام محاسبات عنصر‌به‌عنصر مناسب است.</p>
+        </article>
+        <article class="info-card">
+          <h4>آرایه دوبعدی</h4>
+          <p>داده‌ها را در قالب سطر و ستون نگهداری می‌کند و برای مجموعه‌داده‌های جدولی کاربرد دارد.</p>
+        </article>
+        <article class="info-card">
+          <h4>آمار توصیفی</h4>
+          <p>با شاخص‌هایی مانند میانگین، میانه و انحراف معیار، شناخت اولیه‌ای از داده فراهم می‌کند.</p>
+        </article>
+      </div>
+      <ul class="checklist">
+        <li><span class="step-number">۱</span> با <bdi dir="ltr" class="en">np.array()</bdi> فهرست پایتون را به آرایه <bdi dir="ltr" class="en">NumPy</bdi> تبدیل می‌کنیم.</li>
+        <li><span class="step-number">۲</span> عملیات ریاضی روی آرایه‌ها معمولاً به‌صورت عنصر‌به‌عنصر انجام می‌شود.</li>
+        <li><span class="step-number">۳</span> عناصر هر آرایه <bdi dir="ltr" class="en">NumPy</bdi> از یک نوع داده مشترک نگهداری می‌شوند.</li>
+        <li><span class="step-number">۴</span> با اندیس و برش می‌توان یک عنصر، یک بازه، یک سطر یا یک ستون را انتخاب کرد.</li>
+        <li><span class="step-number">۵</span> با ماسک بولی می‌توان عناصر برقرارکننده یک شرط را جدا کرد.</li>
+        <li><span class="step-number">۶</span> ویژگی <bdi dir="ltr" class="en">shape</bdi> تعداد سطرها و ستون‌های آرایه دوبعدی را نشان می‌دهد.</li>
+        <li><span class="step-number">۷</span> پخش‌سازی امکان انجام عملیات میان آرایه‌هایی با شکل‌های سازگار را فراهم می‌کند.</li>
+        <li><span class="step-number">۸</span> میانگین، میانه، انحراف معیار و همبستگی برای شناخت اولیه داده‌ها کاربرد دارند.</li>
+      </ul>
+      <div class="box success">
+        <p>
+          اکنون می‌توانید داده‌های عددی را به آرایه تبدیل کنید، محاسبات را به‌صورت برداری
+          انجام دهید، بخش موردنظر داده‌ها را انتخاب کنید و با چند شاخص آماری، وضعیت کلی
+          مجموعه داده را بررسی کنید.
+        </p>
+      </div>
+    </section>
+
+    <section class="section purple" id="quiz">
+      <h2 class="section-title">۱۰. آزمون تعاملی پایان جلسه</h2>
+      <p>
+        با پاسخ دادن به پرسش‌های زیر، میزان تسلط خود را بر ساخت آرایه‌ها، انتخاب داده‌ها،
+        محاسبات دوبعدی و آمار توصیفی بررسی کنید. پس از پاسخ به همه سؤال‌ها، امتیاز نهایی نمایش داده می‌شود.
+      </p>
+
+      <section class="quiz-container" data-quiz>
+        <header class="quiz-header">
+          <div>
+            <strong>آزمون جلسه چهارم</strong>
+            <p>۱۱ پرسش از مباحث پایه <bdi dir="ltr" class="en">NumPy</bdi></p>
+          </div>
+          <span class="quiz-counter" data-quiz-counter>۰ از ۱۱ سؤال پاسخ داده‌شده</span>
+        </header>
+        <div class="quiz-progress" role="progressbar" aria-label="پیشرفت آزمون">
+          <span class="quiz-progress__bar" data-quiz-progress></span>
+        </div>
+        <div class="quiz-progress-label">پیشرفت پاسخ‌گویی</div>
+
+        <article class="quiz-item" data-type="single_select" data-correct="b" data-points="1"
+                 data-feedback-correct="درست است؛ نوع آرایه حاصل، نوع اختصاصی آرایه‌های چندبعدی پایتون است."
+                 data-feedback-incorrect="تبدیل فهرست با تابع آرایه‌ساز، یک آرایه عددی تولید می‌کند؛ نه یک فهرست معمولی.">
+          <h3 class="quiz-question">
+            <span class="quiz-question__number">۱</span>
+            پس از اجرای دستور تبدیل یک فهرست با <bdi dir="ltr" class="en">np.array()</bdi>،
+            نوع داده آرایه حاصل چیست؟
+          </h3>
+          <div class="quiz-options">
+            <button class="quiz-option" type="button" data-value="a"><bdi dir="ltr" class="en">list</bdi></button>
+            <button class="quiz-option" type="button" data-value="b"><bdi dir="ltr" class="en">numpy.ndarray</bdi></button>
+            <button class="quiz-option" type="button" data-value="c"><bdi dir="ltr" class="en">float</bdi></button>
+            <button class="quiz-option" type="button" data-value="d"><bdi dir="ltr" class="en">tuple</bdi></button>
+          </div>
+          <div class="quiz-feedback" data-quiz-feedback></div>
+        </article>
+
+        <article class="quiz-item" data-type="fill_text" data-points="1"
+                 data-feedback-correct="درست است؛ هر اینچ برابر با ۰٫۰۲۵۴ متر است و ضرب آرایه در این ضریب تمام عناصر را تبدیل می‌کند."
+                 data-feedback-incorrect="ضریب تبدیل اینچ به متر برابر ۰٫۰۲۵۴ است. آرایه قد را در همین مقدار ضرب کنید.">
+          <h3 class="quiz-question">
+            <span class="quiz-question__number">۲</span>
+            برای تبدیل تمام مقادیر آرایه قد از اینچ به متر، باید آرایه را در چه عددی ضرب کنیم؟
+          </h3>
+          <div class="quiz-field-grid">
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">ضریب تبدیل اینچ به متر</span>
+              <input class="quiz-control" type="text" data-answers="0.0254|.0254" placeholder="عدد را وارد کنید">
+            </label>
+          </div>
+          <div class="quiz-submit-area"><button class="quiz-action" type="button" data-quiz-submit>بررسی پاسخ</button></div>
+          <div class="quiz-feedback" data-quiz-feedback></div>
+        </article>
+
+        <article class="quiz-item" data-type="single_select" data-correct="b" data-points="1"
+                 data-feedback-correct="درست است؛ مقادیر منطقی در این ترکیب به ۱ و ۰ تبدیل می‌شوند و جمع عنصر‌به‌عنصر برابر [4, 5, 2] است."
+                 data-feedback-incorrect="آرایه اول به [1, 1, 2] و آرایه دوم به [3, 4, 0] تبدیل می‌شود؛ حاصل جمع [4, 5, 2] است.">
+          <h3 class="quiz-question">
+            <span class="quiz-question__number">۳</span>
+            کدام عبارت همان نتیجه عبارت زیر را تولید می‌کند؟
+          </h3>
+          <div class="code-block" data-lang="python">
+            <div class="code-block__header"><span class="code-block__lang"></span></div>
+            <pre><code class="language-python">np.array([True, 1, 2]) + np.array([3, 4, False])</code></pre>
+          </div>
+          <div class="quiz-options">
+            <button class="quiz-option" type="button" data-value="a" dir="ltr"><bdi dir="ltr" class="en">np.array([True, 1, 2, 3, 4, False])</bdi></button>
+            <button class="quiz-option" type="button" data-value="b" dir="ltr"><bdi dir="ltr" class="en">np.array([4, 3, 0]) + np.array([0, 2, 2])</bdi></button>
+            <button class="quiz-option" type="button" data-value="c" dir="ltr"><bdi dir="ltr" class="en">np.array([1, 1, 2]) + np.array([3, 4, -1])</bdi></button>
+            <button class="quiz-option" type="button" data-value="d" dir="ltr"><bdi dir="ltr" class="en">np.array([0, 1, 2, 3, 4, 5])</bdi></button>
+          </div>
+          <div class="quiz-feedback" data-quiz-feedback></div>
+        </article>
+
+        <article class="quiz-item" data-type="fill_text" data-points="1"
+                 data-feedback-correct="درست است؛ اندیس ۵۰ برابر ۴۹ است و برای انتخاب اندیس‌های ۱۰۰ تا ۱۱۰ باید انتهای برش را ۱۱۱ قرار داد."
+                 data-feedback-incorrect="اندیس‌گذاری از صفر آغاز می‌شود؛ عنصر پنجاهم در اندیس ۴۹ است. برای شامل شدن اندیس ۱۱۰، انتهای برش ۱۱۱ خواهد بود.">
+          <h3 class="quiz-question">
+            <span class="quiz-question__number">۴</span>
+            آرایه قد و وزن بازیکنان در اختیار شماست. عبارت‌های انتخاب داده را کامل کنید.
+          </h3>
+          <div class="quiz-field-grid">
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">عنصر دارای اندیس ۵۰ در آرایه وزن</span>
+              <input class="quiz-control" type="text" data-answers="np_weight_lb[50]" placeholder="عبارت انتخاب">
+            </label>
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">عناصر اندیس ۱۰۰ تا ۱۱۰ در آرایه قد</span>
+              <input class="quiz-control" type="text" data-answers="np_height_in[100:111]" placeholder="عبارت برش">
+            </label>
+          </div>
+          <div class="quiz-submit-area"><button class="quiz-action" type="button" data-quiz-submit>بررسی پاسخ‌ها</button></div>
+          <div class="quiz-feedback" data-quiz-feedback></div>
+        </article>
+
+        <article class="quiz-item" data-type="fill_text" data-points="1"
+                 data-feedback-correct="درست است؛ چهار فهرست داخلی به چهار سطر و دو مقدار هر فهرست به دو ستون تبدیل می‌شوند."
+                 data-feedback-incorrect="آرایه چهار بازیکن و دو ویژگی دارد؛ بنابراین شکل آن (4, 2) است.">
+          <h3 class="quiz-question">
+            <span class="quiz-question__number">۵</span>
+            اگر یک فهرست شامل چهار فهرست داخلی باشد و هر فهرست داخلی دو مقدار داشته باشد،
+            مقدار ویژگی <bdi dir="ltr" class="en">shape</bdi> چیست؟
+          </h3>
+          <div class="quiz-field-grid">
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">شکل آرایه</span>
+              <input class="quiz-control" type="text" data-answers="(4, 2)|4, 2|4 2" placeholder="مثلاً (4, 2)">
+            </label>
+          </div>
+          <div class="quiz-submit-area"><button class="quiz-action" type="button" data-quiz-submit>بررسی پاسخ</button></div>
+          <div class="quiz-feedback" data-quiz-feedback></div>
+        </article>
+
+        <article class="quiz-item" data-type="fill_text" data-points="1"
+                 data-feedback-correct="درست است؛ اندیس سطر پنجاهم ۴۹، ستون دوم ۱ و اندیس بازیکن صدوبیست‌وچهارم ۱۲۳ است."
+                 data-feedback-incorrect="برای سطر پنجاهم از ۴۹، برای ستون دوم از ۱ و برای بازیکن صدوبیست‌وچهارم از ۱۲۳ استفاده کنید.">
+          <h3 class="quiz-question">
+            <span class="quiz-question__number">۶</span>
+            آرایه <bdi dir="ltr" class="en">np_baseball</bdi> دارای قد در ستون اول و وزن در ستون دوم است.
+            عبارت‌های انتخاب را کامل کنید.
+          </h3>
+          <div class="quiz-field-grid">
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">تمام سطر پنجاهم</span>
+              <input class="quiz-control" type="text" data-answers="np_baseball[49, :]" placeholder="عبارت اندیس‌گذاری">
+            </label>
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">تمام مقادیر ستون وزن</span>
+              <input class="quiz-control" type="text" data-answers="np_baseball[:, 1]" placeholder="عبارت اندیس‌گذاری">
+            </label>
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">قد بازیکن صدوبیست‌وچهارم</span>
+              <input class="quiz-control" type="text" data-answers="np_baseball[123, 0]" placeholder="عبارت اندیس‌گذاری">
+            </label>
+          </div>
+          <div class="quiz-submit-area"><button class="quiz-action" type="button" data-quiz-submit>بررسی پاسخ‌ها</button></div>
+          <div class="quiz-feedback" data-quiz-feedback></div>
+        </article>
+
+        <article class="quiz-item" data-type="single_select" data-correct="c" data-points="1"
+                 data-feedback-correct="درست است؛ ضرایب به‌ترتیب برای تبدیل اینچ به متر، پوند به کیلوگرم و بدون تغییر ماندن سن استفاده می‌شوند."
+                 data-feedback-incorrect="ترتیب ضرایب باید با ترتیب ستون‌ها یکسان باشد: ۰٫۰۲۵۴، ۰٫۴۵۳۵۹۲ و ۱.">
+          <h3 class="quiz-question">
+            <span class="quiz-question__number">۷</span>
+            آرایه سه‌ستونی شامل قد بر حسب اینچ، وزن بر حسب پوند و سن بر حسب سال است.
+            کدام آرایه ضرایب تبدیل مناسب است؟
+          </h3>
+          <div class="quiz-options">
+            <button class="quiz-option" type="button" data-value="a" dir="ltr"><bdi dir="ltr" class="en">np.array([1, 0.0254, 0.453592])</bdi></button>
+            <button class="quiz-option" type="button" data-value="b" dir="ltr"><bdi dir="ltr" class="en">np.array([0.453592, 0.0254, 1])</bdi></button>
+            <button class="quiz-option" type="button" data-value="c" dir="ltr"><bdi dir="ltr" class="en">np.array([0.0254, 0.453592, 1])</bdi></button>
+            <button class="quiz-option" type="button" data-value="d" dir="ltr"><bdi dir="ltr" class="en">np.array([0.0254, 1, 0.453592])</bdi></button>
+          </div>
+          <div class="quiz-feedback" data-quiz-feedback></div>
+        </article>
+
+        <article class="quiz-item" data-type="single_select" data-correct="b" data-points="1"
+                 data-feedback-correct="درست است؛ میانه در برابر مقدار بسیار دور از بقیه داده‌ها معمولاً از میانگین مقاوم‌تر است."
+                 data-feedback-incorrect="مقدار پرت می‌تواند میانگین را به‌شدت جابه‌جا کند؛ میانه معمولاً تأثیر کمتری از آن می‌پذیرد.">
+          <h3 class="quiz-question">
+            <span class="quiz-question__number">۸</span>
+            اگر مجموعه داده دارای مقدار پرت باشد، کدام شاخص معمولاً برای نمایش مرکز داده‌ها مناسب‌تر است؟
+          </h3>
+          <div class="quiz-options">
+            <button class="quiz-option" type="button" data-value="a">مجموع مقادیر</button>
+            <button class="quiz-option" type="button" data-value="b">میانه</button>
+            <button class="quiz-option" type="button" data-value="c">بیشترین مقدار</button>
+            <button class="quiz-option" type="button" data-value="d">انحراف معیار</button>
+          </div>
+          <div class="quiz-feedback" data-quiz-feedback></div>
+        </article>
+
+        <article class="quiz-item" data-type="fill_text" data-points="1"
+                 data-feedback-correct="درست است؛ تابع انحراف معیار و تابع ماتریس همبستگی به‌ترتیب انتخاب شده‌اند."
+                 data-feedback-incorrect="برای انحراف معیار از تابع مربوط به پراکندگی داده‌ها و برای همبستگی از تابع محاسبه ماتریس همبستگی استفاده می‌شود.">
+          <h3 class="quiz-question">
+            <span class="quiz-question__number">۹</span>
+            عبارت مناسب برای محاسبه هر شاخص را وارد کنید.
+          </h3>
+          <div class="quiz-field-grid">
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">انحراف معیار ستون اول</span>
+              <input class="quiz-control" type="text" data-answers="np.std(np_baseball[:, 0])" placeholder="عبارت محاسبه">
+            </label>
+            <label class="quiz-field-row">
+              <span class="quiz-field-label">ماتریس همبستگی دو ستون</span>
+              <input class="quiz-control" type="text" data-answers="np.corrcoef(np_baseball[:, 0], np_baseball[:, 1])" placeholder="عبارت محاسبه">
+            </label>
+          </div>
+          <div class="quiz-submit-area"><button class="quiz-action" type="button" data-quiz-submit>بررسی پاسخ‌ها</button></div>
+          <div class="quiz-feedback" data-quiz-feedback></div>
+        </article>
+
+        <article class="quiz-item" data-type="true_false" data-correct="true" data-points="1"
+                 data-feedback-correct="درست است؛ مقایسه آرایه با یک مقدار، آرایه‌ای بولی می‌سازد که می‌توان از آن برای انتخاب عناصر استفاده کرد."
+                 data-feedback-incorrect="عبارت مقایسه‌ای روی آرایه، یک مقدار بولی واحد تولید نمی‌کند؛ نتیجه برای هر عنصر جداگانه محاسبه می‌شود.">
+          <h3 class="quiz-question">
+            <span class="quiz-question__number">۱۰</span>
+            اجرای شرط <bdi dir="ltr" class="en">bmi &gt; 23</bdi> روی یک آرایه،
+            برای هر عنصر یک مقدار درست یا نادرست تولید می‌کند.
+          </h3>
+          <div class="quiz-options">
+            <button class="quiz-option" type="button" data-value="true">درست</button>
+            <button class="quiz-option" type="button" data-value="false">نادرست</button>
+          </div>
+          <div class="quiz-feedback" data-quiz-feedback></div>
+        </article>
+
+        <article class="quiz-item" data-type="true_false" data-correct="true" data-points="1"
+                 data-feedback-correct="درست است؛ ویژگی نمایش ابعاد آرایه بدون پرانتز خوانده می‌شود."
+                 data-feedback-incorrect="این مورد متد نیست؛ بنابراین آن را بدون پرانتز و به‌صورت ویژگی می‌خوانیم.">
+          <h3 class="quiz-question">
+            <span class="quiz-question__number">۱۱</span>
+            <bdi dir="ltr" class="en">np_baseball.shape</bdi> یک ویژگی است و برای دسترسی به آن
+            نیازی به پرانتز نداریم.
+          </h3>
+          <div class="quiz-options">
+            <button class="quiz-option" type="button" data-value="true">درست</button>
+            <button class="quiz-option" type="button" data-value="false">نادرست</button>
+          </div>
+          <div class="quiz-feedback" data-quiz-feedback></div>
+        </article>
+
+        <div class="quiz-result" data-quiz-result aria-live="polite">
+          <strong class="quiz-result__score" data-quiz-score>نتیجه آزمون</strong>
+          <span data-quiz-result-detail></span>
+        </div>
+        <div class="quiz-actions">
+          <button class="quiz-action quiz-action--secondary quiz-reset" type="button" data-quiz-reset>↻ شروع مجدد آزمون</button>
+        </div>
+        <span class="quiz-score">امتیاز نهایی پس از پاسخ‌گویی به هر ۱۱ سؤال نمایش داده می‌شود.</span>
+      </section>
+    </section>
+
+    <nav class="lesson-navigation" aria-label="ناوبری درس">
+      <a class="lesson-navigation__link" href="Lesson_03.html">
+        <span><span class="lesson-navigation__label">جلسه قبل</span><span class="lesson-navigation__title">توابع، متدها و بسته‌ها</span></span>
+        <span class="lesson-navigation__arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="lesson-navigation__link lesson-navigation__link--next" href="Lesson_05.html">
+        <span><span class="lesson-navigation__label">جلسه بعد</span><span class="lesson-navigation__title">ادامه مسیر یادگیری پایتون</span></span>
+        <span class="lesson-navigation__arrow" aria-hidden="true">←</span>
+      </a>
+    </nav>
+
+    <section class="social">
+      <h2>پایان جلسه چهارم</h2>
+      <p>
+        با آرایه‌های <bdi dir="ltr" class="en">NumPy</bdi> می‌توانید مجموعه‌های عددی را سریع‌تر پردازش کنید،
+        داده‌های موردنیاز را با دقت انتخاب کنید و پیش از تحلیل‌های پیشرفته‌تر،
+        تصویری خلاصه از وضعیت داده‌ها به دست آورید.
+      </p>
+      <div class="buttons">
+        <a class="btn telegram" href="https://t.me/matcub" target="_blank" rel="noopener noreferrer">کانال تلگرام</a>
+        <a class="btn instagram" href="https://www.instagram.com/matcub_official/" target="_blank" rel="noopener noreferrer">اینستاگرام</a>
+        <a class="btn btn-dark" href="#top">بازگشت به ابتدای صفحه ↑</a>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      MATCUB · <bdi dir="ltr" class="en">Python for Data Science</bdi> · <bdi dir="ltr" class="en">Lesson 04</bdi>
+    </footer>
+  </main>
+</body>
+</html>
